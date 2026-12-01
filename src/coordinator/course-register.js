@@ -142,6 +142,9 @@ async function loadCourse() {
         document.getElementById('costReinscriptionText').style.display = 'block';
         document.getElementById('costTitleText').style.display = 'block';
         document.getElementById('costTitleTwoText').style.display = 'block';
+        const buttonRemove = document.getElementById('button-remove');
+        buttonRemove.removeAttribute('hidden');
+
 
         const response = await fetch(`${apiUrl}/api/courses?id=${courseId}`,
             {
@@ -185,6 +188,36 @@ async function loadCourse() {
             stack: error?.stack
         });
         await showError("Error al cargar el curso. Por favor, inténtalo de nuevo más tarde.");
+    }
+}
+
+async function removeCourse() {
+    try {
+        if (!courseId) { return; }
+        if (!await showConfirm(`¿Deseas eliminar el curso?`)) {
+            return;
+        }
+        const response = await fetch(
+            `${apiUrl}/api/courses?id=${courseId}`,
+            {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: 'include'
+            }
+        );
+        if (!response.ok) {
+            throw new Error("Error al eliminar curso");
+        }
+        await showSuccess("Se elimina curso");
+        document.getElementById("courseForm").reset();
+    } catch (error) {
+        console.error('Eliminar curso:', {
+            message: error?.message ?? String(error),
+            stack: error?.stack
+        });
+        await showError(`Error al eliminar ${error?.message}`);
     }
 }
 
