@@ -64,8 +64,8 @@ async function loadPage() {
         if (paymentTitle.length === 0 && finalProgress > 99) {
             const studentPaymentContainer = document.getElementById("studentPaymentContainer");
             studentPaymentContainer.innerHTML = `
-                <button onclick="paymentLink('${response.student.id}', '0', 'titulo')">
-                    Pagar Certificación
+                <button onclick="messageCoordinator('${response.contact.coordinator.phone}', '${response.course.name}', '${response.name}')">
+                    Contactar para solicitar certificado
                 </button>`;
         }
     } catch (error) {
@@ -215,10 +215,12 @@ async function getClassesMediaSync(data, moduleId) {
                     ? `<button onclick="showVideo('${job.link}')" alt="Trabajo ${job.description}">
                         ${job.name ?? 'Trabajo' + (index + 1)} (${job.delivery_date ?? ''})
                     </button>`
-                    : `<button onclick="showExam('${data.student.id}', '${data.course.id}', '${job.link}', '${job.id}')">
-                        Presentar Examen
-                    </button>`
-                }                
+                    : studentJob?.score >= 8 ?
+                        `Examen realizado`
+                        : `<button onclick="showExam('${data.student.id}', '${data.course.id}', '${job.link}', '${job.id}')">
+                            Presentar Examen
+                        </button>`
+                }
                 ${studentJob && studentJob.link
                     ? `<button onclick="showVideo('${studentJob.link}')">
                         Ver
@@ -287,6 +289,15 @@ function showVideo(url) {
 
 function showExam(studentId, courseId, examId, job_id) {
     window.location.href = `exam.html?student_id=${studentId}&course_id=${courseId}&id=${examId}&job_id=${job_id}`;
+}
+
+function messageCoordinator(phone, curso, student) {
+    const message = `Solicito información para tramitar certificado del curso: ${curso} - alumno: ${student}`;
+    const webUrl =
+        `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    setTimeout(() => {
+        window.open(webUrl, "_blank");
+    }, 100);
 }
 
 async function paymentLink(studentId, moduleIndex, paymentType) {

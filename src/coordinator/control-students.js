@@ -22,6 +22,7 @@ async function loadPage() {
         );
         const data = await response.json();
         students = data.students;
+        document.getElementById("course-name").textContent = data.course_name;
         const table = document.getElementById("studentsTable");
 
         table.innerHTML = `

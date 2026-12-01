@@ -15,8 +15,7 @@ async function loadTable() {
         );
         const control = await controlResponse.json();
 
-        document.getElementById('title-course').textContent =
-            `Asesores - ${control.course_name}`;
+        document.getElementById('title-course').textContent = control.course_name;
 
         const statsByAdviser = control.students.reduce((acc, { adviser_id, state }) => {
             if (!acc[adviser_id]) {
