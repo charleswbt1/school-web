@@ -89,12 +89,21 @@ button:hover {
     border-radius: 6px;
     cursor: pointer;
     transition: .15s;
-    font-size: 16px;
+    font-size: 20px;
     user-select: none;
 }
 
 .button-icon:hover {
     transform: scale(1.15);
+}
+
+.iuc-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    min-width: 100px;
+    margin-top: 10px;
 }
 
 /*BOTON LABEL*/

@@ -130,7 +130,7 @@ async function loadPage() {
                                     </span>
                                     <span
                                         class="button-icon certificate-icon"
-                                        onclick="generateCertificate('${student.id}', this)"
+                                        onclick="showConstancyModal('${student.id}')"
                                         title="Constancia">
                                         📄
                                     </span>
@@ -158,7 +158,7 @@ async function loadPage() {
 }
 loadPage();
 
-/*CREDENCIAL/CONSTANCIA*/
+/* CREDENCIAL */
 async function generateCredential(studentId, button) {
     try {
         button.style.pointerEvents = "none";
@@ -185,7 +185,7 @@ async function generateCredential(studentId, button) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "credencial.pdf";
+        a.download = `credencial-${studentId}.pdf`;
         a.click();
 
         URL.revokeObjectURL(url);
@@ -202,11 +202,29 @@ async function generateCredential(studentId, button) {
     }
 }
 
-
-async function generateCertificate(studentId, button) {
+/*CONSTANCIA*/
+const constancyModal = document.getElementById("constancyModal");
+function showConstancyModal(studentId) {
+    const student = students.find(s => s.id === studentId);
+    document.getElementById("constancyStudentId").value = student.id;
+    document.getElementById("constancyWhom").value = 'A quien corresponda:';
+    document.getElementById("constancyAdditionalText").value = '';
+    constancyModal.style.display = "flex";
+}
+function closeConstancy() {
+    constancyModal.style.display = "none";
+}
+constancyModal.addEventListener("click", (e) => {
+    if (e.target === constancyModal) {
+        closeConstancy();
+    }
+});
+document.getElementById("constancyForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const studentId = document.getElementById("constancyStudentId").value;
+    const whom = document.getElementById("constancyWhom").value;
+    const additionalText = document.getElementById("constancyAdditionalText").value;
     try {
-        button.style.pointerEvents = "none";
-        button.style.opacity = ".5";
         const response = await fetch(
             `${apiUrl}/api/files/pdf`,
             {
@@ -217,7 +235,9 @@ async function generateCertificate(studentId, button) {
                 credentials: 'include',
                 body: JSON.stringify({
                     student_id: studentId,
-                    type: "constancy"
+                    type: "constancy",
+                    whom,
+                    additional_text: additionalText?.trim() || ''
                 })
             }
         );
@@ -228,9 +248,8 @@ async function generateCertificate(studentId, button) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "constancia.pdf";
+        a.download = `constancia-${studentId}.pdf`;
         a.click();
-
         URL.revokeObjectURL(url);
     } catch (error) {
         console.error('Error al generar constancia:', {
@@ -238,11 +257,9 @@ async function generateCertificate(studentId, button) {
             stack: error?.stack
         });
         await showError(`Error al Generar Constancia - ${error.message}`);
-    } finally {
-        button.style.pointerEvents = "auto";
-        button.style.opacity = "1";
     }
-}
+    closeConstancy();
+});
 
 /*Editar Alumno*/
 const editStudentModal = document.getElementById("editStudentModal");
