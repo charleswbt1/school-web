@@ -211,20 +211,26 @@ function showConstancyModal(studentId) {
     document.getElementById("constancyAdditionalText").value = '';
     constancyModal.style.display = "flex";
 }
-function closeConstancy() {
-    constancyModal.style.display = "none";
-}
 constancyModal.addEventListener("click", (e) => {
+    const form = document.getElementById("constancyForm");
+    if (form.dataset.loading === "true") return;
+
     if (e.target === constancyModal) {
-        closeConstancy();
+        constancyModal.style.display = "none";
     }
 });
 document.getElementById("constancyForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    if (form.dataset.loading === "true") return;
     const studentId = document.getElementById("constancyStudentId").value;
     const whom = document.getElementById("constancyWhom").value;
     const additionalText = document.getElementById("constancyAdditionalText").value;
     try {
+        form.dataset.loading = "true";
+        form.style.pointerEvents = "none";
+        form.style.opacity = ".5";
+        form.setAttribute("aria-busy", "true");
         const response = await fetch(
             `${apiUrl}/api/files/pdf`,
             {
@@ -256,9 +262,14 @@ document.getElementById("constancyForm").addEventListener("submit", async (e) =>
             message: error?.message ?? String(error),
             stack: error?.stack
         });
-        await showError(`Error al Generar Constancia - ${error.message}`);
+        showError(`Error al Generar Constancia - ${error.message}`);
+    } finally {
+        delete form.dataset.loading;
+        form.style.pointerEvents = "";
+        form.style.opacity = "";
+        form.removeAttribute("aria-busy");
     }
-    closeConstancy();
+    constancyModal.style.display = "none";
 });
 
 /*Editar Alumno*/
@@ -284,12 +295,9 @@ function editStudent(studentId) {
         }
     });
 }
-function closeEditStudent() {
-    editStudentModal.style.display = "none";
-}
 editStudentModal.addEventListener("click", (e) => {
     if (e.target === editStudentModal) {
-        closeEditStudent();
+        editStudentModal.style.display = "none";
     }
 });
 document.getElementById("editStudentForm").addEventListener("submit", async (e) => {
@@ -342,12 +350,12 @@ document.getElementById("editStudentForm").addEventListener("submit", async (e) 
         await showError("No se pudo actualizar");
         return;
     }
-    closeEditStudent();
+    editStudentModal.style.display = "none";
     await showSuccess("Se actualizó correctamente");
     loadPage();
 });
 async function resetPassword(userId, nickName) {
-    closeEditStudent();
+    editStudentModal.style.display = "none";
     if (!await showConfirm(`¿Deseas reiniciar la contraseña de ${nickName}?`)) {
         return;
     }
