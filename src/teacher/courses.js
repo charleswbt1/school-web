@@ -1,6 +1,7 @@
+const teacher_id = sessionStorage.getItem("userId");
+
 async function loadCourses() {
     try {
-        const teacher_id = sessionStorage.getItem("userId");
         let response = await fetch(`${apiUrl}/api/courses?teacher_id=${teacher_id}`,
             {
                 credentials: 'include'
@@ -59,5 +60,5 @@ function viewStudents(id) {
     window.location.href = `students.html?id=${id}`;
 }
 function viewJobs(courseId, contentId) {
-    window.location.href = `jobs.html?course_id=${courseId}&content_id=${contentId}`;
+    window.location.href = `class-register.html?course_id=${courseId}&content_id=${contentId}&teacher_id=${teacher_id}`;
 }

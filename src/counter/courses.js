@@ -95,7 +95,7 @@ function viewPayments(id) {
 }
 
 function viewClass(courseId, contentId, teacherId) {
-    window.location.href = `../coordinator/class-register.html?course_id=${courseId}&content_id=${contentId}&teacher_id=${teacherId}`;
+    window.location.href = `../teacher/class-register.html?course_id=${courseId}&content_id=${contentId}&teacher_id=${teacherId}`;
 }
 
 function update(id) {

@@ -1,15 +1,13 @@
-const teacherId = sessionStorage.getItem("userId");
 const params = new URLSearchParams(window.location.search);
 const courseId = params.get("course_id");
 const contentId = params.get("content_id");
+const teacherId = params.get("teacher_id");
 let classeId;
 
 async function loadModules() {
     try {
         const response = await fetch(`${apiUrl}/api/contents?id=${contentId}`,
-            {
-                credentials: 'include'
-            }
+            { credentials: 'include' }
         );
         const content = (await response.json())[0];
         const select = document.getElementById("moduleSelect");
@@ -23,25 +21,26 @@ async function loadModules() {
         });
         loadClasses();
     } catch (error) {
-        console.error('Cargar módulos:', {
-            contentId,
+        console.error('Error al cargar módulos:', {
             message: error?.message ?? String(error),
             stack: error?.stack
         });
+        await showError("Error al cargar módulos. Por favor, inténtalo de nuevo más tarde.");
     }
 }
 loadModules();
+
+
+const mediaClassContainer = document.getElementById("mediaClassContainer");
+document.getElementById("addClassBtn").addEventListener("click", addMedia);
 
 const materialClassContainer = document.getElementById("materialClassContainer");
 document.getElementById("addMaterialClassBtn").addEventListener("click", addMaterialClass);
 
 const mediaClassJobContainer = document.getElementById("mediaClassJobContainer");
 document.getElementById("addClassJobBtn").addEventListener("click", addClassJob);
-
 document.getElementById("addExamJobBtn").addEventListener("click", () => {
-    addClassJob({
-        name: 'EXAMEN'
-    });
+    addClassJob({ name: 'EXAMEN' });
 });
 
 async function loadClasses() {
@@ -50,112 +49,51 @@ async function loadClasses() {
     if (!moduleId) return;
 
     const response = await fetch(`${apiUrl}/api/classes?course_id=${courseId}&module_id=${moduleId}`,
-        {
-            credentials: 'include'
-        }
+        { credentials: 'include' }
     );
     if (!response.ok) return;
 
     const data = await response.json();
 
+    mediaClassContainer.innerHTML = "";
     materialClassContainer.innerHTML = "";
     mediaClassJobContainer.innerHTML = "";
     if (!data || data.length === 0) {
-        addMaterialClass();
+        addMedia();
         addClassJob();
+        addMaterialClass();
         return;
     }
     classeId = data[0].id;
-    data[0].materials?.forEach(material => addMaterialClass(material));
+    data[0].medias?.forEach(media => addMedia(media));
     data[0].jobs?.forEach(job => addClassJob(job));
+    data[0].materials?.forEach(material => addMaterialClass(material));
 }
 document.getElementById("moduleSelect").addEventListener("change", loadClasses);
 
-function addMaterialClass(material = {}) {
+function addMedia(media = {}) {
     const div = document.createElement("div");
     div.className = "media-item";
     div.innerHTML = `
-        <label class="material-label" hidden>${material?.link || ""}</label>
-        <input class="material-file" type="file" accept="image/*,.pdf" hidden>
-        <label 
-            class="file-btn"
-            style="display:${material.link ? "none" : "block"};"
-        >
-            Seleccionar Archivo
-        </label>
-        <img 
-            class="preview-image" 
-            style="display:${material.link ? "block" : "none"};" 
-            alt="Vista previa"
-            src=${material?.link
-            ? material?.link.endsWith(".pdf")
-                ? "https://storage.googleapis.com/school-source/web/pdf_image.png"
-                : material.link
-            : ""}
-        >
-        <label>Nombre</label>
         <input
-            type="text"
-            class="material-name-text"
-            value="${material?.name || ""}"
+            type="date"
+            class="media-date"
+            value="${media.date || ""}"
             required>
-        <label>Descripción</label>
         <input
             type="text"
-            class="material-text"
-            value="${material?.description || ""}"
+            class="media-link"
+            placeholder="https://..."
+            value="${media.link || ""}"
             required>
         <button
             type="button"
-            class="material-delete">
+            class="delete-media">
             🗑️
         </button>
     `;
-
-    const fileInput = div.querySelector(".material-file");
-    const fileButton = div.querySelector(".file-btn");
-    const preview = div.querySelector(".preview-image");
-
-    fileButton.addEventListener("click", () => { fileInput.click(); });
-    fileInput.addEventListener("change", () => {
-        const file = fileInput.files[0];
-        if (!file) return;
-        if (file.type === "application/pdf") {
-            preview.src = "https://storage.googleapis.com/school-source/web/pdf_image.png";
-            preview.style.display = "block";
-            preview.onclick = () => { window.open(URL.createObjectURL(file), "_blank"); };
-        } else {
-            const url = URL.createObjectURL(file);
-            preview.src = url;
-            preview.style.display = "block";
-            preview.onclick = () => viewImage(url);
-        }
-    });
-    preview.addEventListener("click", () => {
-        if (material.link) {
-            viewImage(material.link);
-        }
-    });
-
-    div.querySelector(".material-delete").addEventListener("click", async () => {
-        if (material.link) {
-            const response = await fetch(`${apiUrl}/api/files`, {
-                method: "DELETE",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                credentials: 'include',
-                body: JSON.stringify({
-                    url: material.link
-                })
-            });
-            if (response.ok) {
-                await showSuccess("Documento eliminado del servidor. no olvides guardar los cambios.");
-            }
-        }
-        div.remove();
-    });
-    materialClassContainer.appendChild(div);
+    div.querySelector(".delete-media").addEventListener("click", () => div.remove());
+    mediaClassContainer.appendChild(div);
 }
 function addClassJob(classJob = {}) {
     const isExam = classJob?.name === 'EXAMEN';
@@ -250,6 +188,92 @@ function addClassJob(classJob = {}) {
         div.remove();
     });
     mediaClassJobContainer.appendChild(div);
+}
+function addMaterialClass(material = {}) {
+    const div = document.createElement("div");
+    div.className = "media-item";
+    div.innerHTML = `
+        <label class="material-label" hidden>${material?.link || ""}</label>
+        <input class="material-file" type="file" accept="image/*,.pdf" hidden>
+        <label 
+            class="file-btn"
+            style="display:${material.link ? "none" : "block"};"
+        >
+            Seleccionar Archivo
+        </label>
+        <img 
+            class="preview-image" 
+            style="display:${material.link ? "block" : "none"};" 
+            alt="Vista previa"
+            src=${material?.link
+            ? material?.link.endsWith(".pdf")
+                ? "https://storage.googleapis.com/school-source/web/pdf_image.png"
+                : material.link
+            : ""}
+        >
+        <label>Nombre</label>
+        <input
+            type="text"
+            class="material-name-text"
+            value="${material?.name || ""}"
+            required>
+        <label>Descripción</label>
+        <input
+            type="text"
+            class="material-text"
+            value="${material?.description || ""}"
+            required>
+        <button
+            type="button"
+            class="material-delete">
+            🗑️
+        </button>
+    `;
+
+    const fileInput = div.querySelector(".material-file");
+    const fileButton = div.querySelector(".file-btn");
+    const preview = div.querySelector(".preview-image");
+
+    fileButton.addEventListener("click", () => { fileInput.click(); });
+    fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+        if (!file) return;
+        if (file.type === "application/pdf") {
+            preview.src = "https://storage.googleapis.com/school-source/web/pdf_image.png";
+            preview.style.display = "block";
+            preview.onclick = () => { window.open(URL.createObjectURL(file), "_blank"); };
+        } else {
+            const url = URL.createObjectURL(file);
+            preview.src = url;
+            preview.style.display = "block";
+            preview.onclick = () => viewImage(url);
+        }
+    });
+    preview.addEventListener("click", () => {
+        if (material.link) {
+            viewImage(material.link);
+        }
+    });
+
+    div.querySelector(".material-delete").addEventListener("click", async () => {
+        if (material.link) {
+            const response = await fetch(`${apiUrl}/api/files`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: 'include',
+                body: JSON.stringify({
+                    url: material.link
+                })
+            });
+            if (response.ok) {
+                await showSuccess("Documento eliminado del servidor. no olvides guardar los cambios.");
+            }
+        }
+        div.remove();
+    });
+    materialClassContainer.appendChild(div);
 }
 
 document.getElementById("classForm").addEventListener("submit", saveClasses);
