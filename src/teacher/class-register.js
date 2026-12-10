@@ -3,6 +3,20 @@ const courseId = params.get("course_id");
 const contentId = params.get("content_id");
 const teacherId = params.get("teacher_id");
 let classeId;
+let savingClasses = false;
+let loadedModuleId = null;
+let originalFiles = new Set();
+const previewUrls = new Set();
+const pendingUploads = new WeakMap();
+
+function isStoredFile(url) {
+    return typeof url === 'string' && /^https?:\/\//i.test(url);
+}
+
+function releasePreview(url) {
+    if (url && previewUrls.delete(url)) URL.revokeObjectURL(url);
+}
+
 
 async function loadModules() {
     try {
@@ -19,7 +33,7 @@ async function loadModules() {
             </option>
         `;
         });
-        loadClasses();
+        await loadClasses();
     } catch (error) {
         console.error('Error al cargar módulos:', {
             message: error?.message ?? String(error),
@@ -32,28 +46,36 @@ loadModules();
 
 
 const mediaClassContainer = document.getElementById("mediaClassContainer");
-document.getElementById("addClassBtn").addEventListener("click", addMedia);
+document.getElementById("addClassBtn").addEventListener("click", () => { if (!savingClasses) addMedia(); });
 
 const materialClassContainer = document.getElementById("materialClassContainer");
-document.getElementById("addMaterialClassBtn").addEventListener("click", addMaterialClass);
+document.getElementById("addMaterialClassBtn").addEventListener("click", () => { if (!savingClasses) addMaterialClass(); });
 
 const mediaClassJobContainer = document.getElementById("mediaClassJobContainer");
-document.getElementById("addClassJobBtn").addEventListener("click", addClassJob);
+document.getElementById("addClassJobBtn").addEventListener("click", () => { if (!savingClasses) addClassJob(); });
 document.getElementById("addExamJobBtn").addEventListener("click", () => {
-    addClassJob({ name: 'EXAMEN' });
+    if (!savingClasses) addClassJob({ name: 'EXAMEN' });
 });
 
 async function loadClasses() {
-    classeId = null;
+    loadedModuleId = null;
     const moduleId = document.getElementById("moduleSelect").value;
     if (!moduleId) return;
 
     const response = await fetch(`${apiUrl}/api/classes?course_id=${courseId}&module_id=${moduleId}`,
         { credentials: 'include' }
     );
-    if (!response.ok) return;
+    if (!response.ok) throw new Error("No se pudieron cargar las clases.");
 
     const data = await response.json();
+    if (document.getElementById("moduleSelect").value !== moduleId) return;
+    classeId = data?.[0]?.id || null;
+    loadedModuleId = moduleId;
+    originalFiles = new Set([
+        ...(data?.[0]?.jobs || []),
+        ...(data?.[0]?.materials || [])
+    ].map(item => item.link).filter(isStoredFile));
+    for (const url of previewUrls) releasePreview(url);
 
     mediaClassContainer.innerHTML = "";
     materialClassContainer.innerHTML = "";
@@ -69,7 +91,9 @@ async function loadClasses() {
     data[0].jobs?.forEach(job => addClassJob(job));
     data[0].materials?.forEach(material => addMaterialClass(material));
 }
-document.getElementById("moduleSelect").addEventListener("change", loadClasses);
+document.getElementById("moduleSelect").addEventListener("change", () => {
+    if (!savingClasses) loadClasses().catch(error => showError(error.message));
+});
 
 function addMedia(media = {}) {
     const div = document.createElement("div");
@@ -102,11 +126,8 @@ function addClassJob(classJob = {}) {
     div.innerHTML = `
         <label class="link-label" hidden>${classJob?.link || ""}</label>
         <input class="job-file" type="file" accept="image/*,.pdf" hidden>
-        <label 
-            class="file-btn"
-            style="display:${classJob.link || isExam ? "none" : "block"};"
-        >
-            Seleccionar Archivo
+        <label class="file-btn" style="display:${isExam ? "none" : ""};">
+            ${classJob.link ? "Cambiar Archivo" : "Seleccionar Archivo"}
         </label>
         <img 
             class="preview-image" 
@@ -144,47 +165,9 @@ function addClassJob(classJob = {}) {
         </button>
     `;
 
-    const fileInput = div.querySelector(".job-file");
-    const fileButton = div.querySelector(".file-btn");
-    const preview = div.querySelector(".preview-image");
-
-    fileButton.addEventListener("click", () => { fileInput.click(); });
-    fileInput.addEventListener("change", () => {
-        const file = fileInput.files[0];
-        if (!file) return;
-        if (file.type === "application/pdf") {
-            preview.src = "https://storage.googleapis.com/school-source/web/pdf_image.png";
-            preview.style.display = "block";
-            preview.onclick = () => { window.open(URL.createObjectURL(file), "_blank"); };
-        } else {
-            const url = URL.createObjectURL(file);
-            preview.src = url;
-            preview.style.display = "block";
-            preview.onclick = () => viewImage(url);
-        }
-    });
-    preview.addEventListener("click", () => {
-        if (classJob.link) {
-            viewImage(classJob.link);
-        }
-    });
-
-    div.querySelector(".delete-job").addEventListener("click", async () => {
-        if (classJob.link) {
-            const response = await fetch(`${apiUrl}/api/files`, {
-                method: "DELETE",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                credentials: 'include',
-                body: JSON.stringify({
-                    url: classJob.link
-                })
-            });
-            if (response.ok) {
-                await showSuccess("Documento eliminado del servidor. no olvides guardar los cambios.");
-            }
-        }
+    bindFilePreview(div, ".job-file", isExam ? "" : classJob.link);
+    div.querySelector(".delete-job").addEventListener("click", () => {
+        if (savingClasses) return;
         div.remove();
     });
     mediaClassJobContainer.appendChild(div);
@@ -230,128 +213,145 @@ function addMaterialClass(material = {}) {
         </button>
     `;
 
-    const fileInput = div.querySelector(".material-file");
-    const fileButton = div.querySelector(".file-btn");
-    const preview = div.querySelector(".preview-image");
-
-    fileButton.addEventListener("click", () => { fileInput.click(); });
-    fileInput.addEventListener("change", () => {
-        const file = fileInput.files[0];
-        if (!file) return;
-        if (file.type === "application/pdf") {
-            preview.src = "https://storage.googleapis.com/school-source/web/pdf_image.png";
-            preview.style.display = "block";
-            preview.onclick = () => { window.open(URL.createObjectURL(file), "_blank"); };
-        } else {
-            const url = URL.createObjectURL(file);
-            preview.src = url;
-            preview.style.display = "block";
-            preview.onclick = () => viewImage(url);
-        }
-    });
-    preview.addEventListener("click", () => {
-        if (material.link) {
-            viewImage(material.link);
-        }
-    });
-
-    div.querySelector(".material-delete").addEventListener("click", async () => {
-        if (material.link) {
-            const response = await fetch(`${apiUrl}/api/files`, {
-                method: "DELETE",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                credentials: 'include',
-                body: JSON.stringify({
-                    url: material.link
-                })
-            });
-            if (response.ok) {
-                await showSuccess("Documento eliminado del servidor. no olvides guardar los cambios.");
-            }
-        }
+    bindFilePreview(div, ".material-file", material.link);
+    div.querySelector(".material-delete").addEventListener("click", () => {
+        if (savingClasses) return;
         div.remove();
     });
     materialClassContainer.appendChild(div);
 }
 
+function bindFilePreview(div, selector, originalUrl) {
+    const input = div.querySelector(selector);
+    const button = div.querySelector(".file-btn");
+    const preview = div.querySelector(".preview-image");
+    let localUrl;
+    button.addEventListener("click", () => { if (!savingClasses) input.click(); });
+    input.addEventListener("change", () => {
+        const file = input.files[0];
+        if (!file) return;
+        releasePreview(localUrl);
+        localUrl = URL.createObjectURL(file);
+        previewUrls.add(localUrl);
+        preview.src = file.type === "application/pdf"
+            ? "https://storage.googleapis.com/school-source/web/pdf_image.png" : localUrl;
+        preview.style.display = "block";
+        button.textContent = "Cambiar Archivo";
+    });
+    preview.addEventListener("click", () => {
+        const file = input.files[0];
+        if (file && localUrl) {
+            if (file.type === "application/pdf") window.open(localUrl, "_blank", "noopener");
+            else viewImage(localUrl);
+        } else if (originalUrl) viewImage(originalUrl);
+    });
+}
+
+async function resolveFile(input, oldUrl, type) {
+    const file = input.files[0];
+    if (!file) {
+        if (!oldUrl) throw new Error("Selecciona un documento.");
+        return oldUrl;
+    }
+    if (pendingUploads.has(file)) return pendingUploads.get(file);
+    const url = await updateFile(file, type);
+    pendingUploads.set(file, url);
+    return url;
+}
+
+async function deleteStoredFile(url) {
+    const response = await fetch(`${apiUrl}/api/files`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ url })
+    });
+    if (!response.ok) throw new Error(`No se pudo eliminar el archivo (${response.status})`);
+}
+
 document.getElementById("classForm").addEventListener("submit", saveClasses);
 async function saveClasses(e) {
     e.preventDefault();
+    if (savingClasses) return;
+    const form = e.currentTarget;
+    const moduleSelect = document.getElementById("moduleSelect");
+    const moduleId = moduleSelect.value;
+    if (!moduleId || loadedModuleId !== moduleId) {
+        await showError("Espera a que se carguen las clases del módulo.");
+        return;
+    }
     const button = document.getElementById("saveClassBtn");
+    const controls = [...new Set([...form.querySelectorAll("input, select, button, textarea"), moduleSelect, button])];
+    const previousDisabled = controls.map(control => control.disabled);
+    savingClasses = true;
+    controls.forEach(control => control.disabled = true);
+    button.style.opacity = ".5";
+    form.setAttribute("aria-busy", "true");
     try {
-        button.style.pointerEvents = "none";
-        button.style.opacity = ".5";
-        const moduleId = document.getElementById("moduleSelect").value;
         const medias = [...document.querySelectorAll("#mediaClassContainer .media-item")]
             .map(item => ({
                 date: item.querySelector(".media-date").value,
                 link: item.querySelector(".media-link").value
             }));
-        const jobs = await Promise.all(
-            [...document.querySelectorAll("#mediaClassJobContainer .media-item")]
-                .map(async item => ({
-                    link: item.querySelector(".media-text").value.startsWith('EXA_')
-                        ? item.querySelector(".media-text").value
-                        : item.querySelector(".link-label").textContent
-                        || await updateFile(
-                            item.querySelector(".job-file").files[0],
-                            "jobs"
-                        ),
-                    name: item.querySelector(".media-name-text").value,
-                    description: item.querySelector(".media-text").value,
-                    delivery_date: item.querySelector(".media-date").value
-                })));
-        const materials = await Promise.all(
-            [...document.querySelectorAll("#materialClassContainer .media-item")]
-                .map(async item => ({
-                    link: item.querySelector(".material-label").textContent
-                        || await updateFile(
-                            item.querySelector(".material-file").files[0],
-                            "materials"
-                        ),
-                    name: item.querySelector(".material-name-text").value,
-                    description: item.querySelector(".material-text").value
-                })));
-
-        const request = {
-            course_id: courseId,
-            content_id: contentId,
-            teacher_id: teacherId,
-            module_id: moduleId,
-            medias,
-            jobs,
-            materials
-        };
-        const query = classeId ? `?id=${classeId}` : ``;
-        const response = await fetch(
-            `${apiUrl}/api/classes${query}`,
-            {
-                method: query ? 'PATCH' : "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                credentials: 'include',
-                body: JSON.stringify(request)
-            }
-        );
-        if (!response.ok) {
-            await showError("No se pudieron guardar las clases.");
-            return;
+        const jobs = [];
+        const materials = [];
+        // Validar todos los documentos antes de iniciar las cargas.
+        const jobRows = [...document.querySelectorAll("#mediaClassJobContainer .media-item")];
+        const materialRows = [...document.querySelectorAll("#materialClassContainer .media-item")];
+        for (const item of jobRows) {
+            const name = item.querySelector(".media-name-text").value.trim();
+            const description = item.querySelector(".media-text").value.trim();
+            if (name === "EXAMEN" && !description.startsWith("EXA_")) throw new Error("Identificador de examen inválido.");
+            if (!description.startsWith("EXA_") && !item.querySelector(".job-file").files[0] && !item.querySelector(".link-label").textContent.trim()) throw new Error("Selecciona el archivo del trabajo.");
         }
-        await showSuccess("Clases guardadas correctamente.");
-        loadClasses();
-    } catch (error) {
-        console.error('Guardar clases:', {
-            courseId,
-            message: error?.message ?? String(error),
-            stack: error?.stack
+        for (const item of materialRows) {
+            if (!item.querySelector(".material-file").files[0] && !item.querySelector(".material-label").textContent.trim()) throw new Error("Selecciona el archivo del material.");
+        }
+        for (const item of jobRows) {
+            const description = item.querySelector(".media-text").value.trim();
+            jobs.push({
+                link: description.startsWith("EXA_") ? description : await resolveFile(
+                    item.querySelector(".job-file"), item.querySelector(".link-label").textContent.trim(), "jobs"),
+                name: item.querySelector(".media-name-text").value.trim(),
+                description,
+                delivery_date: item.querySelector(".media-date").value
+            });
+        }
+        for (const item of materialRows) {
+            materials.push({
+                link: await resolveFile(item.querySelector(".material-file"), item.querySelector(".material-label").textContent.trim(), "materials"),
+                name: item.querySelector(".material-name-text").value.trim(),
+                description: item.querySelector(".material-text").value.trim()
+            });
+        }
+        const request = { course_id: courseId, content_id: contentId, teacher_id: teacherId, module_id: moduleId, medias, jobs, materials };
+        const query = classeId ? `?id=${encodeURIComponent(classeId)}` : "";
+        const response = await fetch(`${apiUrl}/api/classes${query}`, {
+            method: query ? "PATCH" : "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify(request)
         });
+        if (!response.ok) throw new Error("No se pudieron guardar las clases.");
+        // Solo eliminar referencias antiguas después de confirmar el guardado.
+        const currentFiles = new Set([...jobs, ...materials].map(item => item.link).filter(isStoredFile));
+        const obsolete = [...originalFiles].filter(url => !currentFiles.has(url));
+        originalFiles = currentFiles;
+        loadedModuleId = null;
+        const cleanup = await Promise.allSettled(obsolete.map(deleteStoredFile));
+        const failed = obsolete.filter((url, index) => cleanup[index].status === "rejected");
+        if (failed.length) console.error("Archivos pendientes de eliminar:", failed);
+        await loadClasses();
+        if (failed.length) await showError("Clases guardadas, pero quedaron archivos anteriores pendientes de eliminar.");
+        else await showSuccess("Clases guardadas correctamente.");
+    } catch (error) {
+        console.error("Guardar clases:", error);
         await showError(`Error al guardar clases - ${error.message}`);
     } finally {
-        button.style.pointerEvents = "auto";
+        savingClasses = false;
+        controls.forEach((control, index) => control.disabled = previousDisabled[index]);
         button.style.opacity = "1";
+        form.removeAttribute("aria-busy");
     }
 }
 
@@ -364,7 +364,7 @@ function closeImage() {
 }
 function viewImage(imageUrl) {
     if (!imageUrl) return;
-    if (imageUrl.endsWith(".pdf")) {
+    if (/\.pdf(?:[?#]|$)/i.test(imageUrl)) {
         window.open(imageUrl, "_blank");
     } else {
         payImage.src = imageUrl;
@@ -393,11 +393,11 @@ async function updateFile(file, type) {
             file,
             type,
             courseId,
-            message: error?.message ?? String(error),
-            stack: error?.stack
+            status: uploadResponse.status
         });
         throw new Error("Fallo al subir documento");
     }
     const uploadData = await uploadResponse.json();
+    if (!isStoredFile(uploadData.url)) throw new Error("El servidor no devolvió una URL válida.");
     return uploadData.url;
 }
