@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IUC</title>
+    <link rel="icon" href="../home/favicon.ico">
+    <link rel="stylesheet" href="../iuc/app.css">
+    <link rel="stylesheet" href="community.css">
+</head>
+
+<body>
+    <div id="sidebar-container"></div>
+    <main class="main-container">
+        <div id="header-container"></div>
+        <section class="community">
+            <header class="cm-heading">
+                <div><span class="cm-eyebrow">IUC</span>
+                    <h1>Comunidad escolar</h1>
+                </div>
+                <button id="cmRefresh" type="button">Actualizar</button>
+            </header>
+            <div class="cm-filters">
+                <label>Coordinador
+                    <select id="cmCoordinator"></select>
+                </label>
+                <label>Curso
+                    <select id="cmCourse"></select>
+                </label>
+                <label>Año
+                    <select id="cmYear"></select>
+                </label>
+                <label>Mes
+                    <select id="cmMonth"></select>
+                </label>
+                <label>Estado del curso
+                    <select id="cmStatus"></select>
+                </label>
+                <button id="cmReset" type="button">Limpiar filtros</button>
+            </div>
+            <p id="cmNotice" role="status" aria-live="polite">Cargando comunidad...</p>
+            <div id="cmDashboard" hidden>
+                <div id="cmCards" class="cm-cards"></div>
+                <div class="cm-panels">
+                    <article class="cm-panel">
+                        <h2>Distribución de inscripciones</h2>
+                        <div class="cm-chart">
+                            <div id="cmDonut" class="cm-donut" aria-hidden="true">
+                                <div><strong id="cmTotal">0</strong><span>Total</span></div>
+                            </div>
+                            <div id="cmLegend" class="cm-legend"></div>
+                        </div>
+                    </article>
+                    <article class="cm-panel">
+                        <h2>Inscripciones por coordinador</h2>
+                        <div id="cmBars" class="cm-bars"></div>
+                    </article>
+                </div>
+                <article class="cm-panel">
+                    <h2>Detalle por coordinador y curso</h2>
+                    <p class="cm-muted">Los totales representan inscripciones, no personas únicas.</p>
+                    <div class="cm-table-wrap">
+                        <table class="cm-table">
+                            <thead>
+                                <tr>
+                                    <th>Curso</th>
+                                    <th>Periodo</th>
+                                    <th>Estado</th>
+                                    <th>Total</th>
+                                    <th>Activos</th>
+                                    <th>Inactivos</th>
+                                    <th>Pendientes</th>
+                                    <th>Finalizados</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cmRows"></tbody>
+                            <tfoot id="cmFoot"></tfoot>
+                        </table>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+    <script src="../iuc/app.js"></script>
+    <script src="community.js"></script>
+</body>
+
+</html>

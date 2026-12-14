@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IUC</title>
+    <link rel="icon" href="../home/favicon.ico">
+    <link rel="stylesheet" href="../iuc/app.css">
+    <link rel="stylesheet" href="finances.css">
+</head>
+
+<body>
+    <div id="sidebar-container"></div>
+    <main class="main-container">
+        <div id="header-container"></div>
+        <section class="finances">
+            <header class="fn-heading">
+                <div><span class="fn-eyebrow">IUC</span>
+                    <h1>Finanzas</h1>
+                </div>
+                <button id="fnRefresh" type="button">Actualizar</button>
+            </header>
+            <div class="fn-filters">
+                <label>Año
+                    <select id="fnYear"></select>
+                </label>
+                <label>Mes
+                    <select id="fnMonth"></select>
+                </label>
+                <label>Coordinador
+                    <select id="fnCoordinator"></select>
+                </label>
+                <label>Curso
+                    <select id="fnCourse"></select>
+                </label>
+                <label>Estado del curso
+                    <select id="fnStatus"></select>
+                </label>
+                <button id="fnReset" type="button">Limpiar filtros</button>
+            </div>
+            <p id="fnNotice" role="status" aria-live="polite">Cargando finanzas...</p>
+            <div id="fnDashboard" hidden>
+                <p id="fnPeriod" class="fn-period"></p>
+                <div id="fnCards" class="fn-cards"></div>
+                <div class="fn-panels">
+                    <article class="fn-panel">
+                        <h2>Ingresos por concepto</h2>
+                        <div class="fn-chart">
+                            <div id="fnDonut" class="fn-donut" aria-hidden="true">
+                                <div><strong id="fnTotal"></strong><span>Ingreso neto</span></div>
+                            </div>
+                            <div id="fnLegend" class="fn-legend"></div>
+                        </div>
+                        <p id="fnChartNote" class="fn-note"></p>
+                    </article>
+                    <article class="fn-panel">
+                        <h2>Ingresos por coordinador</h2>
+                        <div id="fnBars" class="fn-bars"></div>
+                    </article>
+                </div>
+                <article class="fn-panel">
+                    <h2>Ingresos por origen del pago</h2>
+                    <div id="fnSources" class="fn-bars"></div>
+                </article>
+                <article class="fn-panel">
+                    <h2>Detalle financiero por coordinador y curso</h2>
+                    <p class="fn-muted">Los títulos históricos no se suman al ingreso del periodo. Los alumnos se
+                        contabilizan por inscripción.</p>
+                    <div class="fn-table-wrap">
+                        <table class="fn-table">
+                            <thead>
+                                <tr>
+                                    <th>Curso</th>
+                                    <th>Generación</th>
+                                    <th>Estado</th>
+                                    <th>Inscritos</th>
+                                    <th>Con pago</th>
+                                    <th>Cuotas</th>
+                                    <th>Títulos del periodo</th>
+                                    <th>Otros</th>
+                                    <th>Total periodo</th>
+                                    <th>Títulos históricos</th>
+                                    <th>Movimientos</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fnRows"></tbody>
+                            <tfoot id="fnFoot"></tfoot>
+                        </table>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+    <script src="../iuc/app.js"></script>
+    <script src="finances.js"></script>
+</body>
+
+</html>
