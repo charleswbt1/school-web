@@ -112,7 +112,8 @@ payForm.addEventListener("submit", async (e) => {
             month: document.getElementById("bill-month").textContent,
             type: document.getElementById("bill-type").textContent,
             source: roleSession,
-            is_refund: document.getElementById("refund").checked
+            is_refund: document.getElementById("refund").checked,
+            extension: document.getElementById("extension").checked
         }
         const invoiceResponse = await fetch(
             `${apiUrl}/api/students/bill`,

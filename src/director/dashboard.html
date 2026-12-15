@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard institucional | IUC Conecta</title>
+    <link rel="icon" href="../home/favicon.ico">
+    <link rel="stylesheet" href="../iuc/app.css">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+    <div id="sidebar-container"></div>
+    <main class="main-container">
+        <div id="header-container"></div>
+        <section class="dashboard">
+            <header class="db-heading">
+                <div><span class="db-eyebrow">IUC CONECTA / MÉTRICAS</span>
+                    <h1>Dashboard institucional</h1>
+                    <p>Comunidad escolar y finanzas en una sola vista.</p>
+                </div>
+                <button id="dbRefresh" type="button">Actualizar</button>
+            </header>
+            <div class="db-filters">
+                <label>Año
+                    <select id="dbYear"></select>
+                </label>
+                <label>Mes
+                    <select id="dbMonth"></select>
+                </label>
+                <label id="dbTeamLabel">Team
+                    <select id="dbTeam"></select>
+                </label>
+                <label id="dbCoordinatorLabel">Coordinador
+                    <select id="dbCoordinator"></select>
+                </label>
+                <label>Curso
+                    <select id="dbCourse"></select>
+                </label>
+                <label>Estado del curso
+                    <select id="dbStatus"></select>
+                </label>
+                <button id="dbReset" type="button">Limpiar filtros</button>
+            </div>
+            <p id="dbNotice" role="status" aria-live="polite">Consultando métricas...</p>
+            <div id="dbContent" hidden>
+                <div id="dbIndicators" class="db-cards db-indicators"></div>
+                <div class="db-section">
+                    <h2>Comunidad escolar</h2>
+                    <label>Agrupar gráficas por
+                        <select id="dbGroup"></select>
+                    </label>
+                </div>
+                <div class="db-panels">
+                    <article class="db-panel">
+                        <h3>Distribución de inscripciones</h3>
+                        <div class="db-chart">
+                            <div id="dbDonut" class="db-donut" aria-hidden="true">
+                                <div><strong id="dbTotal">0</strong><span>Total</span></div>
+                            </div>
+                            <div id="dbLegend" class="db-legend"></div>
+                        </div>
+                    </article>
+                    <article class="db-panel">
+                        <h3>Inscripciones por agrupación</h3>
+                        <div id="dbStudentBars" class="db-bars"></div>
+                    </article>
+                </div>
+                <div class="db-section">
+                    <h2>Finanzas</h2><span>MXN · Periodo seleccionado</span></div>
+                <div class="db-panels">
+                    <article class="db-panel">
+                        <h3>Ingresos por concepto</h3>
+                        <div id="dbTypes" class="db-concept-chart"></div>
+                    </article>
+                    <article class="db-panel">
+                        <h3>Ingresos en tiempo y prórrogas por agrupación</h3>
+                        <div class="db-income-key"><span>En tiempo</span><span>Prórrogas</span></div>
+                        <div id="dbIncomeBars" class="db-bars"></div>
+                    </article>
+                </div>
+                <article class="db-panel">
+                    <h3>Detalle consolidado</h3>
+                    <p class="db-muted">Totales por inscripción, no por persona única. La comunidad histórica es una aproximación basada en estados actuales y colegiaturas. Los pagos sin bandera de prórroga se incluyen en ingresos en tiempo; su puntualidad histórica no está
+                        confirmada.</p>
+                    <div class="db-table-wrap">
+                        <table class="db-table">
+                            <thead>
+                                <tr>
+                                    <th>Curso / agrupación</th>
+                                    <th>Inicio</th>
+                                    <th>Estado</th>
+                                    <th>Alumnos</th>
+                                    <th>Activos</th>
+                                    <th>Pendientes</th>
+                                    <th>Inactivos</th>
+                                    <th>Finalizados</th>
+                                    <th>En tiempo</th>
+                                    <th>Prórrogas</th>
+                                    <th>Ingreso total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dbRows"></tbody>
+                            <tfoot id="dbFoot"></tfoot>
+                        </table>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+    <script src="../iuc/app.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+
+</html>

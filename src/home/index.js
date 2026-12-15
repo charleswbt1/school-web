@@ -58,8 +58,11 @@ function initializeSession() {
             sessionStorage.setItem("role", data.role);
             sessionStorage.setItem("userId", data.user_id);
             switch (data.role) {
+                case "admin":
+                    window.location.href = `../director/dashboard.html`;
+                    break;
                 case "director":
-                    window.location.href = `../${data.role}/finances.html`;
+                    window.location.href = `../${data.role}/dashboard.html`;
                     break;
                 case "adviser":
                     window.location.href = `../${data.role}/students.html`;
