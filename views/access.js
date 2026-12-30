@@ -65,7 +65,7 @@ module.exports = {
                 <label>Mes
                     <select id="dbMonth"></select>
                 </label>
-                <label id="dbTeamLabel">Team
+                <label id="dbTeamLabel">Equipo
                     <select id="dbTeam"></select>
                 </label>
                 <label id="dbCoordinatorLabel">Coordinador

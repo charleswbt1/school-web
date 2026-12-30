@@ -1,5 +1,6 @@
 const roleRegister = new URLSearchParams(window.location.search).get('roleRegister');
 const scopeRegister = new URLSearchParams(window.location.search).get("scopeRegister");
+const institutionalRegister = new URLSearchParams(location.search).get('community') === 'institutional';
 const userSession = sessionStorage.getItem("userId");
 const teamSession = sessionStorage.getItem("team_id");
 
@@ -11,14 +12,14 @@ async function loadRoles() {
         const response=await fetch(apiUrl+'/api/roles/assignable',{credentials:'include'});
         if(!response.ok)throw new Error('No se pudieron consultar los roles');
         const roles=await response.json();
-        const assignable = scopeRegister ? roles.filter(r=>r.scope===scopeRegister) : roles;
+        const assignable = scopeRegister ? roles.filter(r=>r.scope===scopeRegister) : institutionalRegister ? roles.filter(r=>r.scope!=='self') : roles;
         roleSelect.replaceChildren(new Option('Selecciona rol',''),...assignable.map(r=>{const option=new Option(r.name,r.id);option.dataset.scope=r.scope;return option;}));
         roleSelect.value=roleRegister||'';
         if (!roleSelect.value && assignable.length===1) roleSelect.value=assignable[0].id;
         const studentRoles = assignable.filter(r=>r.scope==='self');
         if (!roleSelect.value && !scopeRegister && !roleRegister && studentRoles.length===1) roleSelect.value=studentRoles[0].id;
         roleSelect.style.display='block';
-        btnBulk.hidden=!can('users.import');
+        btnBulk.hidden=institutionalRegister||!can('users.import');
         toggleStudentFields();
     } catch (error) {
         console.error('Error al cargar roles:', {
@@ -32,7 +33,7 @@ loadRoles();
 
 async function loadCourses() {
     try {
-        if (roleRegister || scopeRegister) {
+        if (institutionalRegister || roleRegister || (scopeRegister && scopeRegister !== 'self')) {
             return;
         }
         const select = document.getElementById("courseId");
@@ -45,18 +46,15 @@ async function loadCourses() {
             );
             const courses = await response.json();
 
-            select.innerHTML = `
-                <option value="">
-                    Seleccionar Curso
-                </option>
-            `;
-            courses.forEach(course => {
-                select.innerHTML += `
-                <option value="${course.id}">
-                    ${course.name} - ${course.description}
-                </option>
-            `;
-            });
+            if (!response.ok || !Array.isArray(courses)) throw new Error('No se pudieron consultar los cursos');
+            select.replaceChildren(new Option('Seleccionar Curso',''));
+            for (const course of courses) {
+                const option = new Option([course.name,course.description].filter(Boolean).join(' - '),course.id);
+                option.dataset.teamId=course.team_id||teamSession;
+                select.add(option);
+            }
+            filterAdvisers();
+
         }
     } catch (error) {
         console.error('Error al cargar cursos:', {
@@ -70,7 +68,7 @@ loadCourses();
 
 async function loadAdvisers() {
     try {
-        if (can('students.create') && can('users.read') && (!scopeRegister || scopeRegister === 'self')) {
+        if (!institutionalRegister && can('students.create') && can('users.read') && (!scopeRegister || scopeRegister === 'self')) {
             const adviserSelect = document.getElementById("adviserId");
             const response = await fetch(`${apiUrl}/api/users?scope=adviser`,
                 {
@@ -79,18 +77,15 @@ async function loadAdvisers() {
             );
             const advisers = await response.json();
 
-            adviserSelect.innerHTML = `
-                <option value="">
-                    Seleccionar Asesor
-                </option>
-            `;
-            advisers.forEach(adviser => {
-                adviserSelect.innerHTML += `
-                <option value="${adviser.id}">
-                    ${adviser.first_name} ${adviser.last_name} ${adviser.second_last_name}
-                </option>
-            `;
-            });
+            if (!response.ok || !Array.isArray(advisers)) throw new Error('No se pudieron consultar los asesores');
+            adviserSelect.replaceChildren(new Option('Seleccionar Asesor',''));
+            for (const adviser of advisers) {
+                const option=new Option([adviser.first_name,adviser.last_name,adviser.second_last_name].filter(Boolean).join(' '),adviser.id);
+                option.dataset.teamId=adviser.team_id||teamSession;
+                adviserSelect.add(option);
+            }
+            filterAdvisers();
+
         }
     } catch (error) {
         console.error('Error al cargar asesores:', {
@@ -102,6 +97,17 @@ async function loadAdvisers() {
 }
 loadAdvisers();
 
+function filterAdvisers() {
+    const course=document.getElementById('courseId');
+    const adviser=document.getElementById('adviserId');
+    const team=course.selectedOptions[0]?.dataset.teamId||teamSession;
+    for (const option of adviser.options) {
+        option.hidden=!!option.value&&option.dataset.teamId!==team;
+        option.disabled=option.hidden;
+    }
+    if(adviser.selectedOptions[0]?.disabled)adviser.value='';
+}
+document.getElementById('courseId').addEventListener('change',filterAdvisers);
 document.getElementById("role").addEventListener("change", toggleStudentFields);
 function toggleStudentFields() {
     const role = document.getElementById("role").value;
@@ -149,7 +155,7 @@ document.getElementById("registerForm").addEventListener("submit", async (e) => 
             email: document.getElementById("email").value,
             phone: document.getElementById("phone").value,
             role: roleSelected,
-            team_id: teamSession
+            team_id: document.getElementById('courseId').selectedOptions[0]?.dataset.teamId || teamSession
         }
         const userResponse = await fetch(
             `${apiUrl}/api/users`,

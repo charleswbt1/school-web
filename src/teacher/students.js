@@ -25,7 +25,7 @@ async function loadStudents() {
         tbody.innerHTML = students.map(student => {
             return `
                 <tr>
-                    <td>${student.name}</td>
+                    <td>${student.name}<div class="portal-state-line">${statusBadgeHtml(student.state)}</div></td>
                     <td>${student.course_name}</td>
                     <td>${student.notes?.length ?? 0} / ${student.modulesTotal}</td>
                       <td>

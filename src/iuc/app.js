@@ -11,8 +11,27 @@ function can(permission) {
 }
 function scope() { return activeSession?.scope || ''; }
 function allows(item) {
-    return (item.all || []).every(can) && (!(item.any || []).length || item.any.some(can));
+    return !(item.excludeScopes || []).includes(scope()) && (item.all || []).every(can) && (!(item.any || []).length || item.any.some(can));
 }
+const portalStates = Object.freeze({
+    active: ['Activo','✓'], inactive: ['Inactivo','×'],
+    pending: ['Pendiente','!'], ended: ['Finalizado','■'],
+    unknown: ['Otro estado','?']
+});
+function statusKey(value) {
+    const key=String(value??'').trim().toLowerCase();
+    return Object.hasOwn(portalStates,key)?key:'unknown';
+}
+function statusBadge(value) {
+    const key=statusKey(value), [label,symbol]=portalStates[key];
+    const badge=document.createElement('span'),icon=document.createElement('span');
+    badge.className='portal-state portal-state-'+key;
+    icon.setAttribute('aria-hidden','true'); icon.textContent=symbol;
+    badge.append(icon,document.createTextNode(label));
+    return badge;
+}
+function statusBadgeHtml(value) { return statusBadge(value).outerHTML; }
+function statusRowClass(value) { return 'row-'+statusKey(value); }
 function onViewReady(callback) {
     if (viewReady) Promise.resolve().then(callback).catch(console.error);
     else readyCallbacks.push(callback);
@@ -168,7 +187,7 @@ async function startPortal() {
     if (!session) return;
     if (portalConfig.home) {
         const preferred = ['/director/dashboard.html','/student/courses.html','/counter/courses.html',
-            '/adviser/students.html','/coordinator/contents.html','/teacher/exams.html',
+            '/iuc/students.html','/iuc/users.html','/coordinator/contents.html','/teacher/exams.html',
             '/teacher/attendence.html','/adviser/register.html','/iuc/chat.html','/iuc/profile.html'];
         const available = portalConfig.menu.filter(allows);
         const first = preferred.map(href=>available.find(item=>item.href===href)).find(Boolean) || available[0];

@@ -15,26 +15,34 @@ module.exports = {
 
         <section class="info-section">
             <div class="section-header">
-                <h2>Bienvenido</h2>
+                <h2>Registrar usuario</h2>
                 <button id="btn-bulk" class="btn-primary" style="display:none;"> Registro Masivo </button>
             </div>
             <form class="info-form" id="registerForm">
+                <label for="register_nick_name">Nombre de usuario</label>
                 <input type="text" id="register_nick_name" placeholder="Nombre de usuario" required>
+                <label for="register_password">Contraseña (mínimo 8 caracteres)</label>
                 <div class="password-container">
                     <input type="password" id="register_password" placeholder="Contraseña (mínimo 8 caracteres)" minlength="8" required>
                     <span class="toggle-password" onclick="togglePassword()" id="togglePassword">
                         👁️
                     </span>
                 </div>
+                <label for="first_name">Nombre</label>
                 <input type="text" id="first_name" placeholder="Nombre" required>
+                <label for="last_name">Apellido paterno</label>
                 <input type="text" id="last_name" placeholder="Apellido Paterno" required>
+                <label for="second_last_name">Apellido materno</label>
                 <input type="text" id="second_last_name" placeholder="Apellido Materno" required>
+                <label for="curp">CURP</label>
                 <input type="text" id="curp" placeholder="CURP" required>
+                <label for="phone">Teléfono</label>
                 <input type="tel" id="phone" placeholder="Teléfono" required>
+                <label for="email">Correo electrónico</label>
                 <input type="email" id="email" placeholder="Correo Electrónico">
-                <select id="role" required style="display:none;"></select>
-                <select id="courseId" style="display:none;"></select>
-                <select id="adviserId" style="display:none;"></select>
+                <select aria-label="Rol" id="role" required style="display:none;"></select>
+                <select aria-label="Curso" id="courseId" style="display:none;"></select>
+                <select aria-label="Asesor" id="adviserId" style="display:none;"></select>
                 <button type="submit">
                     Registrar
                 </button>

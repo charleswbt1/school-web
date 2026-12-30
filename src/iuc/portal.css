@@ -72,3 +72,31 @@ body.iuc-portal {
     .iuc-portal .style-table th,.iuc-portal .style-table td { padding:11px 12px; }
     .portal-table-tools { flex-wrap:wrap; gap:8px; }
 }
+/* Estados: símbolos y texto explícitos, no depender solamente del color. */
+.portal-state {display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:6px;padding:4px 9px;color:#fff;background:#475569;font-size:12px;font-weight:700;white-space:nowrap;line-height:1.35}
+.portal-state>span {font-weight:800;min-width:12px;text-align:center}
+.portal-state-active {background:#006b51}
+.portal-state-inactive {background:#9d1933}
+.portal-state-pending {background:#8a5300}
+.portal-state-ended {background:#1758a8}
+.portal-state-line {margin-top:7px}
+.iuc-portal .style-table tbody tr.row-active {background:#cceadf}
+.iuc-portal .style-table tbody tr.row-inactive {background:#f7d4da}
+.iuc-portal .style-table tbody tr.row-pending {background:#ffe6b0}
+.iuc-portal .style-table tbody tr.row-ended {background:#d0e2fc}
+.iuc-portal .style-table tbody tr.row-unknown {background:#edf0f4}
+.iuc-portal .style-table tbody tr.row-active>td:first-child {box-shadow:inset 5px 0 #006b51}
+.iuc-portal .style-table tbody tr.row-inactive>td:first-child {box-shadow:inset 5px 0 #9d1933}
+.iuc-portal .style-table tbody tr.row-pending>td:first-child {box-shadow:inset 5px 0 #8a5300}
+.iuc-portal .style-table tbody tr.row-ended>td:first-child {box-shadow:inset 5px 0 #1758a8}
+.iuc-portal .style-table tbody tr.row-unknown>td:first-child {box-shadow:inset 5px 0 #475569}
+.iuc-portal .style-table tbody tr[class*="row-"]:hover td {box-shadow:inset 0 0 0 1px #17345713}
+.iuc-portal .info-form {box-sizing:border-box;width:100%;max-width:min(720px,100%);padding:22px;border:1px solid var(--iuc-line);border-radius:13px;background:#fff;gap:14px}
+.iuc-portal .info-form input:not([type=checkbox]):not([type=radio]):not([type=file]),.iuc-portal .info-form select,.iuc-portal .info-form textarea {box-sizing:border-box;max-width:100%;min-height:44px;border:1px solid #bfccdc;border-radius:8px;background:#fff;color:#192d44;font-size:14px}
+.iuc-portal .info-form label {font-size:13px;color:#314b69;font-weight:650}
+.iuc-portal .modal {background:rgba(15,32,56,.65);cursor:default}
+.iuc-portal .modal-content {box-sizing:border-box;background:white;width:min(560px,calc(100% - 28px));max-height:90vh;max-height:90dvh;padding:clamp(18px,3vw,30px);border:1px solid #d7e1ed;border-radius:16px;box-shadow:0 24px 64px #0f20384d;cursor:default}
+.iuc-portal .modal-content form {cursor:default}
+.iuc-portal .modal-content .info-form {padding:0;border:0;margin:16px 0 0;max-width:none}
+.iuc-portal .modal-content input[type=checkbox],.iuc-portal .modal-content input[type=radio] {width:auto;padding:0}
+@media(max-width:580px){.iuc-portal .info-form {padding:14px}.iuc-portal .modal-content .info-form {padding:0}}

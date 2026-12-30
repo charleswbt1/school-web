@@ -1,6 +1,7 @@
 (() => {
     const $=id=>document.getElementById(id);
     let roles=[],teams=[],users=[],catalog=[],currentRole=null;
+    let linkedUser=new URLSearchParams(location.search).get('user_id');
     const notice=(s,bad=false)=>{$('accessNotice').textContent=s;$('accessNotice').classList.toggle('error',bad);};
     const api=async(path,options={})=>{
         const r=await fetch(apiUrl+'/api/'+path,{credentials:'include',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
@@ -53,9 +54,9 @@
         try{
             const [r,c,t,u]=await Promise.all([api('roles'),api('roles/catalog'),api('teams'),api('users?all=true')]);
             roles=r;catalog=c.permissions;teams=t;users=u.filter(u=>u.role!=='admin');
-            const prior=$('accessUser').value;
+            const prior=$('accessUser').value||linkedUser||'';
             $('accessUser').replaceChildren(new Option('Selecciona usuario',''),...users.map(u=>new Option([u.first_name,u.last_name,u.second_last_name,u.nick_name?'· '+u.nick_name:''].filter(Boolean).join(' '),u.id)));
-            $('accessUser').value=prior;renderUser();edit(roles.find(r=>r.id===currentRole?.id)||null);notice('Configuración actualizada');
+            $('accessUser').value=prior;renderUser();if(linkedUser){tab(true);linkedUser=null;}edit(roles.find(r=>r.id===currentRole?.id)||null);notice('Configuración actualizada');
         }catch(e){notice(e.message,true);}
     }
     $('roleForm').addEventListener('submit',async e=>{

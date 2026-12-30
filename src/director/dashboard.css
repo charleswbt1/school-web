@@ -480,4 +480,4 @@
 .db-concept-chart>.db-bars{
     width:100%
 }
- 
+ .db-legend i.db-state-marker {display:grid;place-items:center;width:20px;height:20px;border-radius:4px;color:#fff;font-size:12px;font-style:normal;font-weight:800;flex:none}

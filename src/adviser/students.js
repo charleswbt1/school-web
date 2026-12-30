@@ -32,12 +32,7 @@ async function loadStudents() {
         students = response;
 
         tbody.innerHTML = response.map(student => {
-            let rowClass = '';
-            switch (student.state?.toLowerCase()) {
-                case 'active': rowClass = 'row-active'; break;
-                case 'inactive': rowClass = 'row-inactive'; break;
-                case 'pending': rowClass = 'row-pending'; break;
-            }
+            const rowClass = statusRowClass(student.state);
             const adviser = advisers.find(adviser => adviser.id === student.adviser_id);
             const current = new Date(student.date_init);
             const year = String(current.getFullYear());
@@ -78,7 +73,7 @@ async function loadStudents() {
             return `
                 <tr class="${rowClass}">
                     <td>${student.curp}</td>
-                    <td>${student.name}</td>
+                    <td>${student.name}<div class="portal-state-line">${statusBadgeHtml(student.state)}</div></td>
                     <td>${student.course_name}</td>
                     <td>${student.phone}</td>                    
                     <td>${adviser ? [adviser.first_name,adviser.last_name,adviser.second_last_name].filter(Boolean).join(' ') : '—'}</td>

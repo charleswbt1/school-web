@@ -92,12 +92,7 @@ async function loadPage() {
             }).join("");
 
 
-            let rowClass = '';
-            switch (student.state?.toLowerCase()) {
-                case 'active': rowClass = 'row-active'; break;
-                case 'inactive': rowClass = 'row-inactive'; break;
-                case 'pending': rowClass = 'row-pending'; break;
-            }
+            const rowClass = statusRowClass(student.state);
 
             return `
                         <tr class="${rowClass}">
@@ -108,7 +103,7 @@ async function loadPage() {
                                 ${student.nick_name}
                             </td>
                             <td>
-                                ${student.name}
+                                ${student.name}<div class="portal-state-line">${statusBadgeHtml(student.state)}</div>
                             </td>
                             <td>
                                 ${student.curp}
