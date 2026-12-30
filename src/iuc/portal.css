@@ -100,3 +100,77 @@ body.iuc-portal {
 .iuc-portal .modal-content .info-form {padding:0;border:0;margin:16px 0 0;max-width:none}
 .iuc-portal .modal-content input[type=checkbox],.iuc-portal .modal-content input[type=radio] {width:auto;padding:0}
 @media(max-width:580px){.iuc-portal .info-form {padding:14px}.iuc-portal .modal-content .info-form {padding:0}}
+
+/* v2.3: navegación táctil, tarjetas de tablas y formularios móviles. */
+.portal-menu-backdrop,.mobile-table-controls {display:none}
+.iuc-portal .portal-menu-backdrop {position:fixed;inset:0;z-index:99;border:0;border-radius:0;background:#10243d91;padding:0;margin:0;width:100%;height:100%}
+.iuc-portal .custom-alert {box-sizing:border-box;width:min(400px,calc(100% - 30px));max-height:calc(100dvh - 85px);overflow-y:auto;padding:24px;z-index:10002;border-radius:16px}
+.iuc-portal .custom-alert .alert-icon {position:static;transform:none;width:54px;height:54px;font-size:30px;margin:0 auto 12px}
+.iuc-portal .custom-alert p {white-space:pre-line;overflow-wrap:anywhere;color:#334155}
+.iuc-portal .custom-alert button {min-height:44px;border-radius:9px;margin:6px 0 0}
+.iuc-portal .alert-overlay {position:fixed;inset:0;background:#10243d91;display:none;z-index:10001}
+@media(max-width:900px){
+    body.iuc-portal {--mobile-header:calc(64px + env(safe-area-inset-top,0px))}
+    .iuc-portal .main-container {margin-top:var(--mobile-header);width:100%;min-width:0;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+    .iuc-portal .iuc-top-header {height:var(--mobile-header);padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));gap:10px}
+    .iuc-portal .iuc-top-header .hamburger {display:grid;place-items:center;width:44px;height:44px;flex:none;font-size:24px;padding:0}
+    .iuc-portal .iuc-top-header .top-logo {max-height:42px;max-width:100%;object-fit:contain}
+    .iuc-portal .iuc-top-header .login-btn {font-size:12px;padding:8px;min-height:44px}
+    .iuc-portal .iuc-top-nav {display:none;position:fixed;top:var(--mobile-header);bottom:0;left:0;right:auto;width:min(350px,88vw);height:auto;max-height:none;overflow:auto;overscroll-behavior:contain;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px;padding:12px 12px max(18px,env(safe-area-inset-bottom,0px));white-space:normal}
+    .iuc-portal .iuc-top-nav.open {display:flex}
+    .iuc-portal .portal-menu-backdrop:not([hidden]) {display:block}
+    .iuc-portal.portal-menu-open {overflow:hidden}
+    .iuc-portal .iuc-top-nav>a,.iuc-portal .portal-nav-group>summary {font-size:15px;min-height:46px;padding:13px 15px}
+    .iuc-portal .portal-nav-links {position:static;min-width:0;margin:4px 0 8px;box-shadow:none}
+    .iuc-portal .portal-nav-links a {min-height:44px;font-size:14px;display:flex;align-items:center}
+    .iuc-portal .portal-status {margin:calc(var(--mobile-header) + 16px) 14px 20px}
+    .iuc-portal input:not([type=checkbox]):not([type=radio]):not([type=range]),.iuc-portal select,.iuc-portal textarea {font-size:16px!important;max-width:100%}
+    .iuc-portal button:not(.button-icon),.iuc-portal .community-row-link,.iuc-portal .community-link {min-height:44px}
+    .iuc-portal .section-header {align-items:flex-start}
+    .iuc-portal .modal {padding:max(10px,env(safe-area-inset-top,0px)) 0 max(10px,env(safe-area-inset-bottom,0px));box-sizing:border-box}
+    .iuc-portal .modal-content {width:min(560px,calc(100% - 20px));max-height:calc(100dvh - 32px);overscroll-behavior:contain}
+    .iuc-portal dialog {max-width:calc(100% - 20px);max-height:calc(100dvh - 28px);overflow:auto}
+    .iuc-portal .table-container,.iuc-portal .db-table-wrap {overscroll-behavior-inline:contain}
+    .iuc-portal .style-table button,.iuc-portal .style-table .button-icon {min-width:44px;min-height:44px}
+    .iuc-portal #portalView {min-width:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+}
+@media(max-width:700px){
+    .mobile-table-controls {display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0 10px}
+    .mobile-table-hint {font-size:12px;color:#4e627a}
+    .iuc-portal .mobile-table-toggle {background:#e9f0fa;color:#173457;font-weight:650;white-space:nowrap;margin:0;padding:7px 12px;border:1px solid #bdcde0;border-radius:8px}
+    .iuc-portal .mobile-card-table {border:0;background:transparent;box-shadow:none;overflow:visible}
+    .iuc-portal .mobile-card-table .style-table {display:block;width:100%;min-width:0}
+    .iuc-portal .mobile-card-table .style-table thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .iuc-portal .mobile-card-table .style-table tbody {display:grid;gap:10px}
+    .iuc-portal .mobile-card-table .style-table tbody tr {display:grid;border:1px solid #d7e2ed;border-radius:12px;overflow:hidden;background:white;padding:4px 12px;box-shadow:0 3px 10px #17345709}
+    .iuc-portal .mobile-card-table .style-table tbody td {display:block;position:relative;min-width:0;min-height:44px;padding:10px 0 10px 39%;text-align:left;border-bottom:1px solid #e3eaf2;box-shadow:none!important;overflow-wrap:anywhere}
+    .iuc-portal .mobile-card-table .style-table tbody td[data-mobile-label]:not([data-mobile-label=""])::before {content:attr(data-mobile-label);position:absolute;left:0;top:10px;width:35%;font-size:12px;color:#314b69;font-weight:700;white-space:normal}
+    .iuc-portal .mobile-card-table .style-table tbody td[data-mobile-label=""],.iuc-portal .mobile-card-table .style-table tbody td[colspan] {display:block;text-align:center;padding-left:0}
+    .iuc-portal .mobile-card-table .style-table tbody td>div {min-width:0}
+    .iuc-portal .mobile-card-table .style-table tbody td:last-child {border-bottom:0}
+    .iuc-portal .mobile-card-table .style-table tbody tr.row-active {border-left:5px solid #006b51}
+    .iuc-portal .mobile-card-table .style-table tbody tr.row-inactive {border-left:5px solid #9d1933}
+    .iuc-portal .mobile-card-table .style-table tbody tr.row-pending {border-left:5px solid #8a5300}
+    .iuc-portal .mobile-card-table .style-table tbody tr.row-ended {border-left:5px solid #1758a8}
+    .iuc-portal .mobile-card-table .style-table tbody tr.row-unknown {border-left:5px solid #475569}
+    .iuc-portal .db-filters {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
+    .iuc-portal .dashboard {padding:15px 12px}
+    .iuc-portal .db-cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .iuc-portal .db-card {padding:12px}
+    .iuc-portal .db-card strong {font-size:clamp(18px,5.2vw,25px);overflow-wrap:anywhere}
+    .iuc-portal .db-panels {grid-template-columns:1fr}
+    .iuc-portal .db-heading h1 {font-size:24px}
+    .iuc-portal .db-panel {padding:14px}
+    .iuc-portal .db-bar p {overflow-wrap:anywhere}
+    .iuc-portal .db-chart {gap:12px}
+}
+@media(max-width:340px){
+    .iuc-portal .db-filters {grid-template-columns:1fr}
+    .iuc-portal .db-cards {grid-template-columns:1fr}
+    .iuc-portal .mobile-card-table .style-table tbody td {padding-left:0}
+    .iuc-portal .mobile-card-table .style-table tbody td[data-mobile-label]:not([data-mobile-label=""])::before {position:static;display:block;width:auto;margin-bottom:5px}
+}
+
+/* Las vistas de comunidad no incluyen un .main-container. */
+.iuc-portal #portalView > .info-section {margin-top:126px}
+@media(max-width:900px){.iuc-portal #portalView > .info-section {margin-top:var(--mobile-header)}}

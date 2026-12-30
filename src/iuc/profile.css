@@ -138,4 +138,9 @@
         -1px 1px 0 #fff,
         1px 1px 0 #fff;
 
-}
+}.profile-actions {display:flex;gap:10px;flex-wrap:wrap}
+.profile-security {margin-top:20px;padding:20px;max-width:560px;background:#fff;border:1px solid #dce5ef;border-radius:14px}
+.profile-security h2 {font-size:19px;color:#173457;margin:0 0 8px}
+.profile-security p {font-size:14px;color:#475569;line-height:1.5;margin:0 0 16px}
+.profile-security button {background:#9d1933;color:white;min-height:44px;white-space:normal}
+@media(max-width:700px){.profile-actions button,.profile-security button{width:100%;margin:0}}

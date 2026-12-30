@@ -28,7 +28,7 @@ module.exports = {
 <button type="submit" id="saveRole">Guardar rol</button>
 </form></section>
 <section id="usersView" class="access-card" hidden>
-<h2>Acceso por usuario</h2><form id="userAccessForm">
+<div class="access-card-heading"><h2>Acceso por usuario</h2><button id="loadAccessUsers" type="button" hidden>Consultar otros usuarios</button></div><form id="userAccessForm">
 <div class="access-fields">
 <label>Usuario<select id="accessUser" required></select></label><label>Rol<select id="accessRole" required></select></label>
 <label>Equipo principal<select id="primaryTeam" required></select></label>
@@ -187,6 +187,7 @@ module.exports = {
                 </aside>
                 <section class="messages-panel">
                     <header id="chatHeader" class="chat-header">
+                        <button id="chatBackBtn" class="icon-button chat-back" type="button" aria-label="Volver a conversaciones">‹</button>
                         <div class="empty-avatar">✉</div>
                         <div class="chat-header-copy">
                             <h2 id="chatTitle">Chat Escolar</h2>
@@ -289,9 +290,15 @@ module.exports = {
             </div>
         </section>
         <div class="info-section">
-            <button id="button-update" data-permission-any="profile.update profile.password" onclick="editStudent()">
-                Actualizar
-            </button>
+            <div class="profile-actions">
+                <button id="button-update" data-permission="profile.update" onclick="editStudent()">Actualizar datos</button>
+                <button type="button" id="profilePasswordBtn" data-permission="profile.password">Cambiar contraseña</button>
+            </div>
+            <section class="profile-security" aria-labelledby="profileSecurityTitle">
+                <h2 id="profileSecurityTitle">Seguridad de la cuenta</h2>
+                <p>Si perdiste un dispositivo o no reconoces un acceso, cierra todas tus sesiones.</p>
+                <button id="logoutAllBtn" type="button">Cerrar sesiones en todos los dispositivos</button>
+            </section>
         </div>
     </div>
 
@@ -315,7 +322,7 @@ module.exports = {
                     Guardar
                 </button>
             </form>
-            <button id="button-password" data-permission="profile.password">
+            <button type="button" id="button-password" data-permission="profile.password">
                 Contraseña
             </button>
         </div>

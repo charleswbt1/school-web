@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>IUC</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link rel="stylesheet" href="courses.css">
@@ -15,15 +15,14 @@
     <header class="public-header">
         <div class="container public-brand-row">
             <a class="public-logo" href="#inicio" aria-label="IUC Conecta — Inicio">
-                <img src="https://storage.googleapis.com/school-source/web/logouniversidad.jpg"
-                     alt="IUC Conecta">
+                <img src="https://storage.googleapis.com/school-source/web/logouniversidad.jpg" alt="IUC Conecta">
             </a>
             <div class="public-header-actions">
                 <button class="button button-primary login-btn" id="openLogin" type="button">
                     Iniciar sesión
                 </button>
-                <button class="menu-toggle" id="hamburger" type="button" aria-label="Abrir menú"
-                        aria-expanded="false" aria-controls="publicNav">
+                <button class="menu-toggle" id="hamburger" type="button" aria-label="Abrir menú" aria-expanded="false"
+                    aria-controls="publicNav">
                     <span></span><span></span><span></span>
                 </button>
             </div>
@@ -579,8 +578,11 @@
             <button class="modal-close" id="closeLogin" type="button" aria-label="Cerrar">×</button>
             <h2 id="loginTitle">Iniciar sesión</h2>
             <form id="loginForm">
-                <input type="text" id="nickname" aria-label="Usuario" autocomplete="username" placeholder="Usuario" required />
-                <input type="password" id="password" aria-label="Contraseña" autocomplete="current-password" placeholder="Contraseña" required />
+                <input type="text" id="nickname" aria-label="Usuario" autocomplete="username" placeholder="Usuario"
+                    required />
+                <div class="login-password"><input type="password" id="password" aria-label="Contraseña"
+                        autocomplete="current-password" placeholder="Contraseña" required /><button type="button"
+                        id="toggleLoginPassword" aria-controls="password" aria-pressed="false">Mostrar</button></div>
                 <button type="submit">
                     Entrar
                 </button>

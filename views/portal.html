@@ -1,40 +1,49 @@
 <!doctype html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>{{TITLE}} · IUC Conecta</title>
     <link rel="icon" href="/home/favicon.ico">
     <link rel="stylesheet" href="/iuc/app.css">
     {{STYLES}}
     <link rel="stylesheet" href="/iuc/portal.css">
 </head>
+
 <body class="iuc-portal">
-    <div id="header-container"><header class="header iuc-top-header">
-    <button class="hamburger" id="hamburger" type="button" aria-label="Menú" aria-controls="iucTopNav" aria-expanded="false">☰</button>
-    <div class="top-banner"><img class="top-logo" src="https://storage.googleapis.com/school-source/web/logouniversidad.jpg" alt="IUC Conecta"></div>
-    <button class="login-btn" id="closeSession" type="button">Cerrar sesión</button>
-</header>
-<nav id="iucTopNav" class="iuc-top-nav" hidden aria-label="Navegación principal"></nav>
+    <div id="header-container">
+        <header class="header iuc-top-header">
+            <button class="hamburger" id="hamburger" type="button" aria-label="Menú" aria-controls="iucTopNav"
+                aria-expanded="false">☰</button>
+            <div class="top-banner"><img class="top-logo"
+                    src="https://storage.googleapis.com/school-source/web/logouniversidad.jpg" alt="IUC Conecta"></div>
+            <button class="login-btn" id="closeSession" type="button">Cerrar sesión</button>
+        </header>
+        <button id="portalMenuBackdrop" class="portal-menu-backdrop" type="button" aria-label="Cerrar menú" hidden
+            tabindex="-1"></button>
+        <nav id="iucTopNav" class="iuc-top-nav" hidden aria-label="Navegación principal"></nav>
 
-<div id="customAlert" class="custom-alert">
-    <div id="alertIcon" class="alert-icon"></div>
-    <h2 id="alertTitle"></h2>
-    <p id="alertMessage"></p>
-    <button id="alertButton" onclick="closeAlert()">
-    </button>
-    <br>
-    <br>
-    <button id="alertCancelButton" onclick="closeAlert()">
-    </button>
-</div>
+        <div id="customAlert" class="custom-alert" role="alertdialog" aria-modal="true" aria-labelledby="alertTitle"
+            aria-describedby="alertMessage">
+            <div id="alertIcon" class="alert-icon"></div>
+            <h2 id="alertTitle"></h2>
+            <p id="alertMessage"></p>
+            <button id="alertButton" onclick="closeAlert()">
+            </button>
+            <button id="alertCancelButton" onclick="closeAlert()">
+            </button>
+        </div>
 
-<div id="alertOverlay" class="alert-overlay"></div></div>
+        <div id="alertOverlay" class="alert-overlay"></div>
+    </div>
     <div id="portalStatus" class="portal-status" role="status" aria-live="polite">Verificando sesión…</div>
     <div id="portalView" hidden inert>{{VIEW}}</div>
     <noscript>Activa JavaScript para acceder a IUC Conecta.</noscript>
     <script id="portalConfig" type="application/json">{{CONFIG}}</script>
     <script src="/config.js"></script>
     <script src="/iuc/app.js"></script>
+    <script src="/iuc/mobile-ui.js"></script>
 </body>
+
 </html>

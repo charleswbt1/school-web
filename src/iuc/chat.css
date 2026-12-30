@@ -517,3 +517,24 @@
 .user-result:disabled { opacity: .45; cursor: not-allowed; }
 .conversation-item { min-width: 0; }
 @media (max-width: 650px) { .conversation-item { flex: 0 0 220px; } }
+
+/* En móvil: una conversación a la vez, con retorno a la lista. */
+.chat-back {display:none!important}
+@media(max-width:700px){
+    .iuc-portal .chat-page {padding:8px;min-height:0}
+    .iuc-portal .chat-layout {display:flex;flex-direction:column;height:calc(100vh - 80px);height:calc(100dvh - var(--mobile-header,64px) - 16px - env(safe-area-inset-bottom,0px));min-height:320px;max-height:none;border-radius:12px}
+    .iuc-portal .chat-layout .conversations-panel {flex:1;min-height:0;max-height:none;border:0}
+    .iuc-portal .chat-layout .conversations-list {display:flex;flex-direction:column;gap:6px;overflow:auto;padding:8px 12px 14px}
+    .iuc-portal .chat-layout .conversation-item {flex:0 0 auto;min-width:0;width:100%;min-height:65px}
+    .iuc-portal .chat-layout .messages-panel {flex:1;min-height:0}
+    .iuc-portal .chat-layout:not([data-mobile-pane="messages"]) .messages-panel {display:none}
+    .iuc-portal .chat-layout[data-mobile-pane="messages"] .conversations-panel {display:none}
+    .iuc-portal .chat-back {display:inline-flex!important;width:44px;height:44px;align-items:center;justify-content:center;flex:none;font-size:28px}
+    .iuc-portal .chat-header {padding:8px 10px;min-height:64px;gap:8px}
+    .iuc-portal .chat-header .empty-avatar {display:none}
+    .iuc-portal .messages-list {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+    .iuc-portal .message-composer {flex:none;padding:8px 10px}
+    .iuc-portal .message-composer textarea {font-size:16px}
+    .iuc-portal #sendMessageBtn {min-height:44px}
+    .iuc-portal #newConversationBtn,.iuc-portal #refreshMessagesBtn,.iuc-portal #closeDialogBtn {width:44px;height:44px;min-width:44px}
+}

@@ -5,6 +5,8 @@ const API = {
 };
 
 const conversationsList = document.getElementById('conversationsList');
+const chatLayout = document.querySelector('.chat-layout');
+const chatMobile = matchMedia('(max-width: 700px)');
 const messagesList = document.getElementById('messagesList');
 const chatTitle = document.getElementById('chatTitle');
 const chatSubtitle = document.getElementById('chatSubtitle');
@@ -48,6 +50,12 @@ const CONVERSATION_MS = 30000;
 onViewReady(init);
 
 async function init() {
+    chatLayout.dataset.mobilePane = 'list';
+    document.getElementById('chatBackBtn').addEventListener('click', () => {
+        chatLayout.dataset.mobilePane = 'list';
+        const active = conversationsList.querySelector('.conversation-item.active');
+        (active || searchConversations).focus();
+    });
     messageForm.addEventListener('submit', sendMessage);
     searchConversations.addEventListener('input', renderConversations);
     refreshMessagesBtn.addEventListener('click', () => {
@@ -65,7 +73,7 @@ async function init() {
 
     messageInput.addEventListener('input', autoResizeMessage);
     messageInput.addEventListener('keydown', event => {
-        if (event.key === 'Enter' && !event.shiftKey) {
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && !chatMobile.matches) {
             event.preventDefault();
             messageForm.requestSubmit();
         }
@@ -123,7 +131,7 @@ async function apiFetch(url, options = {}) {
     });
 
     if (response.status === 401) {
-        window.location.href = '../home/index.html';
+        leavePortal(true);
         throw new Error('Tu sesión expiró. Inicia sesión nuevamente.');
     }
 
@@ -163,6 +171,7 @@ async function fetchConversations(silent) {
                 updateChatHeader(updated);
             } else {
                 activeConversation = null;
+                chatLayout.dataset.mobilePane = 'list';
                 messageVersion++;
                 messagesLoading = false;
                 messages = [];
@@ -175,7 +184,7 @@ async function fetchConversations(silent) {
         }
 
         renderConversations();
-        if (!activeConversation && conversations.length) {
+        if (!activeConversation && conversations.length && !chatMobile.matches) {
             await selectConversation(conversations[0]);
         } else if (!conversations.length) {
             renderEmptyChat('Todavía no hay conversaciones', 'Cuando tengas una conversación disponible, aparecerá aquí.');
@@ -260,14 +269,15 @@ function renderConversations() {
 async function selectConversation(conversation) {
     if (isSending) return;
     activeConversation = conversation;
+    chatLayout.dataset.mobilePane = 'messages';
     messages = [];
     updateChatHeader(conversation);
     messageInput.disabled = false;
     sendMessageBtn.disabled = false;
-    document.getElementById('messageHint').textContent = 'Enter para enviar · Shift + Enter para nueva línea';
+    document.getElementById('messageHint').textContent = chatMobile.matches ? 'Escribe tu mensaje' : 'Enter para enviar · Shift + Enter para nueva línea';
     renderConversations();
     await loadMessages(conversation.id);
-    if (activeConversation?.id === conversation.id) messageInput.focus();
+    if (activeConversation?.id === conversation.id && !chatMobile.matches) messageInput.focus();
 }
 
 function updateChatHeader(conversation) {
@@ -412,7 +422,7 @@ async function sendMessage(event) {
 }
 
 async function openNewConversationDialog() {
-    if(!can("chat.create") || !can("chat.contacts")) return;
+    if (!can("chat.create") || !can("chat.contacts")) return;
 
     if (isCreatingConversation) return;
 
@@ -437,7 +447,7 @@ async function openNewConversationDialog() {
 }
 
 async function createConversation(event) {
-    if (!can("chat.create") || !can("chat.contacts")) {event.preventDefault(); return;}
+    if (!can("chat.create") || !can("chat.contacts")) { event.preventDefault(); return; }
 
     event.preventDefault();
 

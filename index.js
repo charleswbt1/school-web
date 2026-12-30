@@ -11,13 +11,24 @@ if (!configuredApiUrl) {
 }
 const url = new URL(configuredApiUrl);
 if (!['http:', 'https:'].includes(url.protocol) ||
-    url.username || url.password || url.pathname !== '/' ||
-    url.search || url.hash) {
+  url.username || url.password || url.pathname !== '/' ||
+  url.search || url.hash) {
   throw new Error('API_URL debe ser un origen HTTP/HTTPS válido, sin /api');
 }
 const apiUrl = url.origin;
 
-app.use(express.json());
+const production = process.env.ENVIRONMENT === 'production' || process.env.NODE_ENV === 'production';
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('X-Frame-Options', 'DENY');
+  res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  // Política inicial compatible con el JS heredado y las clases de video.
+  // No es todavía una CSP estricta para scripts.
+  res.set('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'self'; object-src 'none'");
+  if (production) res.set('Strict-Transport-Security', 'max-age=31536000');
+  next();
+});
 
 // Configuración pública en tiempo de ejecución; nunca publicar process.env completo.
 app.get('/config.js', (req, res) => {

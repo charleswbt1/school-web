@@ -8,16 +8,18 @@ let theme = '';
 async function loadExam() {
     try {
         const response = await fetch(
-            `${apiUrl}/api/exams/questions?exam_id=${examId}`,
+            `${apiUrl}/api/exams/questions?exam_id=${encodeURIComponent(examId)}`,
             {
                 credentials: 'include'
             }
 
         );
+        if (!response.ok) throw new Error("No se pudo cargar el examen");
         const exam = await response.json();
-        theme = exam.theme;
+        if (!Array.isArray(exam.questions) || !exam.questions.length) throw new Error("Examen sin preguntas");
+        theme = typeof exam.theme === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(exam.theme) ? exam.theme : "";
 
-        document.getElementById("moduleName").innerHTML = exam.name;
+        document.getElementById("moduleName").textContent = exam.name;
         return exam;
     } catch (error) {
         console.error('Cargar examen:', {
@@ -31,27 +33,24 @@ async function loadExam() {
 
 function showQuestion() {
     const question = exam.questions[current];
-    document.getElementById("questionCounter").innerHTML = `Pregunta ${current + 1} / ${exam.questions.length}`;
-    document.getElementById("questionText").innerHTML = question.question;
+    document.getElementById("questionCounter").textContent = `Pregunta ${current + 1} / ${exam.questions.length}`;
+    document.getElementById("questionText").textContent = question.question;
     document.getElementById("nextBtn").textContent =
         current === exam.questions.length - 1
             ? "Finalizar examen"
             : "Siguiente";
 
     const answers = document.getElementById("answersContainer");
-    answers.innerHTML = "";
-
+    answers.replaceChildren();
     question.answers.forEach((answer, index) => {
-        answers.innerHTML += `
-        <label class="answer">
-            <input
-                type="radio"
-                name="answer"
-                value="${index}"
-            >
-            ${answer.answer}
-        </label>
-    `;
+        const label = document.createElement("label");
+        label.className = "answer";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "answer";
+        radio.value = String(index);
+        label.append(radio, document.createTextNode(String(answer.answer ?? "")));
+        answers.append(label);
     });
 
     if (selectedAnswers[current]) {
@@ -85,7 +84,11 @@ const selectedAnswers = [];
 
 async function init() {
     exam = await loadExam();
-
+    if (!exam) {
+        document.getElementById("nextBtn").disabled = true;
+        document.getElementById("prevBtn").disabled = true;
+        return;
+    }
     updateJourney();
     showQuestion();
     updateBackground();
@@ -95,7 +98,7 @@ init();
 
 document.getElementById("prevBtn").onclick = () => {
 
-    if (current === 0) return;
+    if (!exam || current === 0 || current >= exam.questions.length) return;
 
     current--;
 
@@ -105,6 +108,7 @@ document.getElementById("prevBtn").onclick = () => {
 };
 
 async function nextQuestion() {
+    if (!exam || current >= exam.questions.length) return;
 
     const selected = document.querySelector(
         "input[name='answer']:checked"
@@ -164,7 +168,7 @@ async function finishExam() {
         }
 
         if (!result.approved) {
-            await showError(`Obtuviste ${result.score} de ${exam.questions.length}<br>Calificación: ${result.average.toFixed(1)}`);
+            await showError(`Obtuviste ${result.score} de ${exam.questions.length}\nCalificación: ${result.average.toFixed(1)}`);
         } else {
             // Obtener nuevamente el curso del alumno
             const courseResponse = await fetch(
@@ -195,7 +199,10 @@ async function finishExam() {
                 );
             }
         }
+    } catch (error) {
+        await showError("No se pudo evaluar el examen. Intenta nuevamente.");
     } finally {
+        current = exam.questions.length - 1;
         submitButton.disabled = false;
         submitButton.style.opacity = "1";
     }
@@ -218,16 +225,16 @@ function showCelebration(moduleName, score, total, average, url) {
     redirectUrl = url;
     const message = messages[Math.floor(Math.random() * messages.length)];
 
-    document.getElementById("celebrationTitle").innerHTML =
+    document.getElementById("celebrationTitle").textContent =
         "🎉 ¡Felicidades!";
 
-    document.getElementById("celebrationScore").innerHTML =
+    document.getElementById("celebrationScore").textContent =
         `${score} de ${total}`;
 
-    document.getElementById("celebrationAverage").innerHTML =
+    document.getElementById("celebrationAverage").textContent =
         average;
 
-    document.getElementById("motivation").innerHTML = message;
+    document.getElementById("motivation").textContent = message;
 
     document.getElementById("celebrationModal").style.display = "flex";
 

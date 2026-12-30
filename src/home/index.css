@@ -1443,3 +1443,15 @@ html { scroll-padding-top: 142px; }
     .menu-toggle { width: 42px; height: 42px; }
     .modal-content { padding: 24px 20px; }
 }
+
+/* v2.3 — acceso táctil y contraseña visible a petición. */
+body.login-open {overflow:hidden}
+#loginModal .modal-close {width:44px;height:44px}
+#loginForm .login-password {display:flex;align-items:stretch;gap:8px;min-width:0}
+#loginForm .login-password input {min-width:0;flex:1}
+#loginForm .login-password button {flex:none;min-height:44px;background:#eaf1fa;color:#173457;padding:10px 12px;border:1px solid #c4d4e4}
+#loginForm button[type=submit] {min-height:48px}
+@media(max-width:820px){
+    #loginModal {padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+    #loginModal .modal-content {max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overscroll-behavior:contain}
+}

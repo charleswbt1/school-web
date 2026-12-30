@@ -38,21 +38,55 @@ function initializeSession() {
     const text_error = document.getElementById("loginError");
     const form = document.getElementById("loginForm");
     const submit = form.querySelector('button[type="submit"]');
+    const toggle = document.getElementById("toggleLoginPassword");
+    const closeButton = document.getElementById("closeLogin");
+    function hidePassword() {
+        password.type = "password";
+        toggle.textContent = "Mostrar";
+        toggle.setAttribute("aria-pressed", "false");
+    }
+    toggle.addEventListener("click", () => {
+        const visible = password.type === "password";
+        password.type = visible ? "text" : "password";
+        toggle.textContent = visible ? "Ocultar" : "Mostrar";
+        toggle.setAttribute("aria-pressed", String(visible));
+    });
     const close = () => {
+        if (submit.disabled) return;
+        hidePassword();
+        password.value = "";
         loginModal.style.display = "none";
+        document.body.classList.remove("login-open");
         loginButton.focus();
     };
-    document.getElementById("closeLogin").addEventListener("click", close);
-    document.addEventListener("keydown", e => {
-        if (e.key === "Escape" && loginModal.style.display === "flex") close();
-    });
-    loginButton.addEventListener("click", () => {
+    function open(message = "") {
         nick_name.value = "";
         password.value = "";
-        text_error.textContent = "";
+        hidePassword();
+        text_error.textContent = message;
         loginModal.style.display = "flex";
-        nick_name.focus();
+        document.body.classList.add("login-open");
+        // En móvil, evitar que el teclado cubra el diálogo apenas se abra.
+        if (window.matchMedia("(pointer: coarse)").matches) closeButton.focus();
+        else nick_name.focus();
+    }
+    closeButton.addEventListener("click", close);
+    document.addEventListener("keydown", e => {
+        if (loginModal.style.display !== "flex") return;
+        if (e.key === "Escape") close();
+        if (e.key === "Tab") {
+            const items = [...loginModal.querySelectorAll("button:not(:disabled), input:not(:disabled)")];
+            if (e.shiftKey && document.activeElement === items[0]) { e.preventDefault(); items.at(-1).focus(); }
+            else if (!e.shiftKey && document.activeElement === items.at(-1)) { e.preventDefault(); items[0].focus(); }
+        }
     });
+    loginButton.addEventListener("click", () => open());
+    const pageUrl = new URL(window.location.href);
+    if (pageUrl.searchParams.get("session") === "expired") {
+        pageUrl.searchParams.delete("session");
+        history.replaceState(null, "", pageUrl);
+        open("Tu sesión terminó. Inicia sesión nuevamente.");
+    }
     loginModal.addEventListener("click", (e) => {
         if (e.target === loginModal) {
             close();
@@ -73,15 +107,18 @@ function initializeSession() {
                     credentials: "include",
                     body: JSON.stringify({
                         nick_name: nick_name.value.trim(),
-                        password: password.value.trim()
+                        password: password.value
                     })
                 }
             );
-            const data = await response.json();
             if (!response.ok) {
-                text_error.textContent = "Usuario o Contraseña Incorrectos";
+                text_error.textContent = response.status === 429
+                    ? "Demasiados intentos. Espera unos minutos y vuelve a intentar."
+                    : response.status === 401 ? "Usuario o contraseña incorrectos."
+                        : "No se pudo iniciar sesión. Intenta nuevamente.";
                 return;
             }
+            const data = await response.json();
             sessionStorage.setItem("role", data.role);
             sessionStorage.setItem("userId", data.user_id);
             sessionStorage.setItem("team_id", data.team_id);
