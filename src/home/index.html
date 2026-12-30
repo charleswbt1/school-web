@@ -8,48 +8,39 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link rel="stylesheet" href="courses.css">
     <link rel="stylesheet" href="index.css">
-    <link rel="stylesheet" href="../iuc/app.css">
 </head>
 
 <body>
 
-    <div id="sidebar-container">
-        <aside class="sidebar" id="sidebar">
-            <div class="logo">
-                <h2>IUC Conecta</h2>
+    <header class="public-header">
+        <div class="container public-brand-row">
+            <a class="public-logo" href="#inicio" aria-label="IUC Conecta — Inicio">
+                <img src="https://storage.googleapis.com/school-source/web/logouniversidad.jpg"
+                     alt="IUC Conecta">
+            </a>
+            <div class="public-header-actions">
+                <button class="button button-primary login-btn" id="openLogin" type="button">
+                    Iniciar sesión
+                </button>
+                <button class="menu-toggle" id="hamburger" type="button" aria-label="Abrir menú"
+                        aria-expanded="false" aria-controls="publicNav">
+                    <span></span><span></span><span></span>
+                </button>
             </div>
-            <ul><li><a href="#inicio">Inicio</a></li>
-                <li><a href="#programas">Oferta educativa</a></li>
-                <li><a href="#admision">Proceso</a></li>
-                <li><a href="#disponibles">Cursos Disponibles</a></li>
-                <li><a href="#nosotros">Conócenos</a></li>
-                <li><a href="#preguntas">Preguntas</a></li>
-            </ul>
-        </aside>
-    </div>
-    
+        </div>
+        <nav class="public-nav" id="publicNav" aria-label="Navegación principal">
+            <div class="container public-nav-links">
+                <a href="#inicio">Inicio</a>
+                <a href="#programas">Oferta educativa</a>
+                <a href="#admision">Proceso</a>
+                <a href="#disponibles">Cursos disponibles</a>
+                <a href="#nosotros">Conócenos</a>
+                <a href="#preguntas">Preguntas</a>
+            </div>
+        </nav>
+    </header>
 
     <div class="main-container">
-
-        <div id="header-container">
-            <header class="header">
-
-                <button class="hamburger" id="hamburger">
-                    ☰
-                </button>
-
-                <div class="top-banner">
-                    <img class="top-logo" src="https://storage.googleapis.com/school-source/web/logouniversidad.jpg"
-                        alt="Banner">
-
-                </div>
-
-                <button class="login-btn" id="openLogin">
-                    Iniciar Sesión
-                </button>
-
-            </header>
-        </div>
 
         <!-- CARRUSEL DE EVENTOS -->
         <section class="events-section" hidden>
@@ -116,7 +107,7 @@
 
                 <div class="hero-visual">
                     <div class="hero-image-frame">
-                        <img src="https://storage.googleapis.com/school-source/web/students.jpg?auto=format&fit=crop&w=1100&q=85"
+                        <img src="https://storage.googleapis.com/school-source/web/students.jpg"
                             alt="Estudiantes en un entorno universitario" fetchpriority="high">
 
                         <div class="image-caption">
@@ -583,24 +574,29 @@
 
     </div>
 
-    <div class="modal" id="loginModal">
+    <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
         <div class="modal-content">
-            <h2>Iniciar Sesión</h2>
+            <button class="modal-close" id="closeLogin" type="button" aria-label="Cerrar">×</button>
+            <h2 id="loginTitle">Iniciar sesión</h2>
             <form id="loginForm">
-                <input type="text" id="nickname" placeholder="NickName" required />
-                <input type="password" id="password" placeholder="Contraseña" required />
+                <input type="text" id="nickname" aria-label="Usuario" autocomplete="username" placeholder="Usuario" required />
+                <input type="password" id="password" aria-label="Contraseña" autocomplete="current-password" placeholder="Contraseña" required />
                 <button type="submit">
                     Entrar
                 </button>
-                <p id="loginError" class="message-error"></p>
+                <p id="loginError" class="message-error" role="alert"></p>
             </form>
         </div>
     </div>
 
-    <div id="contentModal" class="modal" style="display: none;">
-        <div class="modal-content" id="contentData"></div>
+    <div id="contentModal" class="modal" role="dialog" aria-modal="true" aria-label="Detalles del curso">
+        <div class="modal-content">
+            <button class="modal-close" id="closeContent" type="button" aria-label="Cerrar">×</button>
+            <div id="contentData"></div>
+        </div>
     </div>
 
+    <script src="/config.js"></script>
     <script src="index.js"></script>
     <script src="courses.js"></script>
 

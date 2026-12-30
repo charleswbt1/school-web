@@ -3,7 +3,7 @@ async function loadModals() {
     const receiptModalHtml = await receiptModalFile.text();
     document.getElementById("receiptModalTemplate").innerHTML = receiptModalHtml;
 }
-loadModals();
+onViewReady(loadModals);
 
 async function loadStudents() {
     try {
@@ -24,12 +24,11 @@ async function loadStudents() {
             return;
         }
 
-        const advisersResponse = await fetch(`${apiUrl}/api/users?role=adviser`,
-            {
-                credentials: 'include'
-            }
-        );
-        const advisers = await advisersResponse.json();
+        let advisers = [];
+        if (can('users.read')) {
+            const advisersResponse = await fetch(apiUrl+'/api/users?scope=adviser',{credentials:'include'});
+            if (advisersResponse.ok) advisers = await advisersResponse.json();
+        }
         students = response;
 
         tbody.innerHTML = response.map(student => {
@@ -44,7 +43,7 @@ async function loadStudents() {
             const year = String(current.getFullYear());
             const month = current.toLocaleString("es-MX", { month: "long" }).toUpperCase();
 
-            const monthPayments = student.payments.filter(payment =>
+            const monthPayments = (student.payments || []).filter(payment =>
                 payment.year === year &&
                 payment.month === month &&
                 payment.type === 'cuota'
@@ -71,7 +70,7 @@ async function loadStudents() {
                     `).join("")}
                     </div>
                     <span class="button-icon"
-                        onclick="viewPayment('${student.course_id}','${student.id}','${year}','${month}','cuota')"
+                        ${can("payments.create") && can("files.upload") ? "" : "hidden"} onclick="viewPayment('${student.course_id}','${student.id}','${year}','${month}','cuota')"
                         title="Registrar pago">
                         ⬆️
                     </span>
@@ -82,8 +81,8 @@ async function loadStudents() {
                     <td>${student.name}</td>
                     <td>${student.course_name}</td>
                     <td>${student.phone}</td>                    
-                    <td>${adviser.first_name} ${adviser.last_name} ${adviser.second_last_name}</td>
-                    <td>${images}</td>
+                    <td>${adviser ? [adviser.first_name,adviser.last_name,adviser.second_last_name].filter(Boolean).join(' ') : '—'}</td>
+                    <td>${can("payments.read") ? images : "—"}</td>
                 </tr>
             `
         }).join('');
@@ -97,9 +96,9 @@ async function loadStudents() {
     }
 }
 
-loadStudents();
+onViewReady(loadStudents);
 
-document.addEventListener('DOMContentLoaded', () => {
+onViewReady(() => {
     const btnAdd = document.getElementById('btn-add');
     if (btnAdd) {
         btnAdd.addEventListener('click', () => {

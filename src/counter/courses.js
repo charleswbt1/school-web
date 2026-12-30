@@ -1,103 +1,57 @@
+/* Vista común de cursos: mismos datos y acciones para cualquier permiso configurado. */
+const tableBody = document.getElementById('courses-table-body');
+const addCourse = document.getElementById('btn-add-course');
+const all = (...permissions) => permissions.every(can);
+const any = (...permissions) => permissions.some(can);
+function courseUrl(path, values) { return path + '?' + new URLSearchParams(values).toString(); }
+function action(container, title, href, allowed) {
+    if (!allowed) return;
+    const button = document.createElement('button');
+    button.type='button';button.textContent=title;
+    button.addEventListener('click',()=>location.href=href);
+    container.append(button);
+}
+function tableMessage(text) {
+    const row=document.createElement('tr'), cell=document.createElement('td');
+    cell.colSpan=5;cell.textContent=text;row.append(cell);
+    tableBody.replaceChildren(row);
+}
 async function loadCourses() {
     try {
-        const response = await fetch(`${apiUrl}/api/courses`,
-            {
-                credentials: 'include'
+        const response = await fetch(apiUrl+'/api/courses',{credentials:'include'});
+        if(!response.ok)throw new Error('Error al obtener cursos');
+        const courses=await response.json();
+        if(!Array.isArray(courses))throw new Error('Respuesta de cursos inválida');
+        if(!courses.length){tableMessage('No hay cursos registrados');return;}
+        const rows=courses.map(course=>{
+            const row=document.createElement('tr');
+            for(const value of [course.date_init,course.date_end,course.name,course.description]) {
+                const td=document.createElement('td');td.textContent=value??'—';row.append(td);
             }
-        );
-        if (!response.ok) {
-            throw new Error('Error al obtener cursos');
-        }
-        const btnView = role != "coordinator" ? 'hidden' : '';
-        if (role === "coordinator") {
-            document.getElementById('btn-add-course').removeAttribute('hidden');
-        }
-        const courses = await response.json();
-        const tbody = document.getElementById('courses-table-body');
-        if (!courses.length) {
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="7">No hay cursos registrados</td>
-                </tr>
-            `;
-            return;
-        }
-        tbody.innerHTML = courses.map(course => `
-            <tr>
-                <td>${course.date_init}</td>
-                <td>${course.name}</td>
-                <td>${course.description}</td>                
-                
-                <td>
-                    <div class="button-container">
-                        <button
-                            onclick="viewPayments('${course.id}')">
-                            Pagos
-                        </button>
-                        <button
-                            onclick="viewStudents('${course.id}')" ${btnView}>
-                            Control
-                        </button>
-                        <button
-                            onclick="viewCount('${course.id}')" ${btnView}>
-                            Conteo
-                        </button>
-                        <button
-                            onclick="viewClass('${course.id}','${course.content_id}','${course.teacher_id}')" ${btnView}>
-                            Clases
-                        </button>
-                        <button
-                            onclick="update('${course.id}')" ${btnView}>
-                            Editar
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `).join('');
-    } catch (error) {
-        console.error('cargar cursos:', {
-            message: error?.message ?? String(error),
-            stack: error?.stack
+            const cell=document.createElement('td'), actions=document.createElement('div');
+            actions.className='button-container';
+            const id=course.id;
+            action(actions,'Pagos',courseUrl('/counter/student-payments.html',{id}),all('students.control','payments.read'));
+            action(actions,'Control',courseUrl('/coordinator/control-students.html',{id}),can('students.control'));
+            action(actions,'Conteo',courseUrl('/coordinator/count-advisers.html',{id}),all('students.control','users.read'));
+            action(actions,'Alumnos',courseUrl('/teacher/students.html',{id}),can('students.data'));
+            const classParams={course_id:id,content_id:course.content_id??'',teacher_id:course.teacher_id??''};
+            action(actions,'Clases y trabajos',courseUrl('/teacher/class-register.html',classParams),
+                all('classes.read','contents.read') && scope() !== 'self');
+            action(actions,'Editar',courseUrl('/coordinator/course-register.html',{id}),all('courses.update','squads.read','contents.read','users.read'));
+            if(!actions.children.length)cell.textContent='—';else cell.append(actions);
+            row.append(cell);return row;
         });
-        document.getElementById('courses-table-body').innerHTML = `
-            <tr>
-                <td colspan="7">
-                    Error al cargar los cursos
-                </td>
-            </tr>
-        `;
+        tableBody.replaceChildren(...rows);
+    } catch(error) {
+        console.error('Cargar cursos:',{message:error.message,stack:error.stack});
+        tableMessage('No se pudieron cargar los cursos.');
     }
 }
-
-
-document.addEventListener('DOMContentLoaded', () => {
+onViewReady(()=>{
+    if(addCourse){
+        addCourse.hidden=!all('courses.create','squads.read','contents.read','users.read');
+        addCourse.addEventListener('click',()=>location.href='/coordinator/course-register.html');
+    }
     loadCourses();
-
-    const btnAdd = document.getElementById('btn-add-course');
-
-    if (btnAdd) {
-        btnAdd.addEventListener('click', () => {
-            window.location.href = '../coordinator/course-register.html';
-        });
-    }
 });
-
-function viewStudents(id) {
-    window.location.href = `../coordinator/control-students.html?id=${id}`;
-}
-
-function viewCount(id) {
-    window.location.href = `../coordinator/count-advisers.html?id=${id}`;
-}
-
-function viewPayments(id) {
-    window.location.href = `../counter/student-payments.html?id=${id}`;
-}
-
-function viewClass(courseId, contentId, teacherId) {
-    window.location.href = `../teacher/class-register.html?course_id=${courseId}&content_id=${contentId}&teacher_id=${teacherId}`;
-}
-
-function update(id) {
-    window.location.href = `../coordinator/course-register.html?id=${id}`;
-}

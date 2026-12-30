@@ -1,20 +1,33 @@
-const apiUrl = "https://api.iuc-conecta.com";
+const apiUrl = window.IUC_CONFIG.apiUrl;
 const showPrice = false;
 
 function initializeMenu() {
-    const sidebar = document.getElementById("sidebar");
+    const nav = document.getElementById("publicNav");
     const hamburger = document.getElementById("hamburger");
+    const mobile = window.matchMedia("(max-width: 820px)");
+
+    function setMenu(open) {
+        nav.classList.toggle("is-open", open);
+        hamburger.setAttribute("aria-expanded", String(open));
+        hamburger.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+    }
     hamburger.addEventListener("click", () => {
-        sidebar.classList.toggle("active");
+        setMenu(!nav.classList.contains("is-open"));
     });
-    document.addEventListener("click", (e) => {
-        if (
-            sidebar.classList.contains("active") &&
-            !sidebar.contains(e.target) &&
-            !hamburger.contains(e.target)
-        ) {
-            sidebar.classList.remove("active");
+    nav.addEventListener("click", e => {
+        if (e.target.closest("a")) setMenu(false);
+    });
+    document.addEventListener("click", e => {
+        if (!nav.contains(e.target) && !hamburger.contains(e.target)) setMenu(false);
+    });
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && nav.classList.contains("is-open")) {
+            setMenu(false);
+            hamburger.focus();
         }
+    });
+    window.addEventListener("resize", () => {
+        if (!mobile.matches) setMenu(false);
     });
 }
 function initializeSession() {
@@ -23,19 +36,33 @@ function initializeSession() {
     const nick_name = document.getElementById("nickname");
     const password = document.getElementById("password");
     const text_error = document.getElementById("loginError");
+    const form = document.getElementById("loginForm");
+    const submit = form.querySelector('button[type="submit"]');
+    const close = () => {
+        loginModal.style.display = "none";
+        loginButton.focus();
+    };
+    document.getElementById("closeLogin").addEventListener("click", close);
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && loginModal.style.display === "flex") close();
+    });
     loginButton.addEventListener("click", () => {
         nick_name.value = "";
         password.value = "";
         text_error.textContent = "";
         loginModal.style.display = "flex";
+        nick_name.focus();
     });
     loginModal.addEventListener("click", (e) => {
         if (e.target === loginModal) {
-            loginModal.style.display = "none";
+            close();
         }
     });
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    form.addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (submit.disabled) return;
+        submit.disabled = true;
+        text_error.textContent = "";
         try {
             const response = await fetch(`${apiUrl}/api/users/login`,
                 {
@@ -57,32 +84,26 @@ function initializeSession() {
             }
             sessionStorage.setItem("role", data.role);
             sessionStorage.setItem("userId", data.user_id);
-            switch (data.role) {
-                case "admin":
-                    window.location.href = `../director/dashboard.html`;
-                    break;
-                case "director":
-                    window.location.href = `../${data.role}/dashboard.html`;
-                    break;
-                case "adviser":
-                    window.location.href = `../${data.role}/students.html`;
-                    break;
-                default:
-                    window.location.href = `../${data.role}/courses.html`;
-            }
+            sessionStorage.setItem("team_id", data.team_id);
+            sessionStorage.setItem("permissions", JSON.stringify(data.permissions || []));
+            sessionStorage.setItem("scope", data.scope || "");
+            sessionStorage.setItem("team_ids", JSON.stringify(data.team_ids || []));
+            window.location.href = '/app';
         } catch (error) {
             console.error('Login:', {
-                nick_name,
                 message: error?.message ?? String(error),
                 stack: error?.stack
             });
-            await showError("Error de conexión. Por favor, inténtalo de nuevo más tarde.");
+            text_error.textContent = "Error de conexión. Por favor, inténtalo de nuevo más tarde.";
+        } finally {
+            submit.disabled = false;
         }
     });
 }
 
 initializeMenu();
 initializeSession();
+document.getElementById("currentYear").textContent = new Date().getFullYear();
 
 /* =========================
    CARRUSEL DE EVENTOS

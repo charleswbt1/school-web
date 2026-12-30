@@ -1,135 +1,133 @@
+const coursesContainer = document.getElementById("coursesContainer");
+const contentModal = document.getElementById("contentModal");
+const contentData = document.getElementById("contentData");
+const closeContentButton = document.getElementById("closeContent");
+let detailTrigger = null;
+
+function courseNode(tag, text = "", className = "") {
+    const element = document.createElement(tag);
+    element.textContent = text ?? "";
+    if (className) element.className = className;
+    return element;
+}
+
 async function loadCourses() {
+    coursesContainer.replaceChildren(courseNode("p", "Cargando cursos…"));
     try {
         const response = await fetch(`${apiUrl}/api/courses/availables`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const courses = await response.json();
-
-        const container = document.getElementById("coursesContainer");
-
+        if (!Array.isArray(courses)) throw new Error("Respuesta de cursos inválida");
         const categorias = [
             { nombre: "BACHILLERATO", icono: "📘" },
             { nombre: "LICENCIATURA", icono: "🎓" },
             { nombre: "ESPECIALIDAD", icono: "🏥" },
             { nombre: "ESPECIALIDAD MAESTRÍA", icono: "🎖️" }
         ];
-
-        container.innerHTML = "";
-
-        categorias.forEach(categoria => {
+        coursesContainer.replaceChildren();
+        for (const categoria of categorias) {
             const cursos = courses.filter(course =>
-                course.type.toUpperCase() === categoria.nombre
+                String(course?.type ?? "").toUpperCase() === categoria.nombre
             );
-            if (cursos.length === 0) return;
-
-            container.innerHTML += `
-        <section class="category-section" id="${categoria.nombre}">
-            <h2 class="category-title">${categoria.icono} ${categoria.nombre}</h2>
-            <div class="category-grid" id="cat-${categoria.nombre}"></div>
-        </section>
-    `;
-
-            const grid = document.getElementById(`cat-${categoria.nombre}`);
-
-            cursos.forEach(course => {
-
-                grid.innerHTML += `
-            <div class="course-card">
-
-                <div class="course-image-container">
-                    <img src="${course.image}" class="course-image">
-                </div>
-
-                <h3>${course.name}</h3>
-
-                <p>${course.description}</p>
-                ${course.model === 'sync'
-                        ? `<p>Clases: ${course.date_init} - ${course.date_end}</p>`
-                        : ``
-                    }                
-                <p style="display: ${showPrice ? 'block' : 'none'};">
-                    Aprovecha de
-                    <span style="text-decoration: line-through; color: #999;">
-                        $${course.cost_quota}
-                    </span>
-                    a: 
-                    <strong>
-                        $${course.offer_cost_quota}
-                    </strong>
-                </p>
-                <div class="course-actions">
-                    <button 
-                        class="info-btn content-btn"
-                        data-content="${course.id}">
-                        Detalles
-                    </button>
-                </div>
-            </div>
-        `;
-            });
-
-        });
+            if (!cursos.length) continue;
+            const section = courseNode("section", "", "category-section");
+            section.id = categoria.nombre;
+            const grid = courseNode("div", "", "category-grid");
+            section.append(courseNode("h2", `${categoria.icono} ${categoria.nombre}`, "category-title"), grid);
+            for (const course of cursos) {
+                const card = courseNode("div", "", "course-card");
+                const imageBox = courseNode("div", "", "course-image-container");
+                if (course.image) {
+                    const image = courseNode("img", "", "course-image");
+                    image.src = course.image;
+                    image.alt = course.name || "Curso";
+                    image.loading = "lazy";
+                    imageBox.append(image);
+                }
+                card.append(imageBox, courseNode("h3", course.name), courseNode("p", course.description));
+                if (course.model === "sync") {
+                    card.append(courseNode("p", `Clases: ${course.date_init ?? ""} - ${course.date_end ?? ""}`));
+                }
+                if (showPrice) {
+                    const price = courseNode("p", "Aprovecha de ");
+                    price.append(courseNode("s", `$${course.cost_quota}`), " a: ",
+                        courseNode("strong", `$${course.offer_cost_quota}`));
+                    card.append(price);
+                }
+                const actions = courseNode("div", "", "course-actions");
+                const button = courseNode("button", "Detalles", "info-btn content-btn");
+                button.type = "button";
+                button.dataset.content = course.id;
+                actions.append(button);
+                card.append(actions);
+                grid.append(card);
+            }
+            coursesContainer.append(section);
+        }
+        if (!coursesContainer.children.length) {
+            coursesContainer.append(courseNode("p", "No hay cursos disponibles por el momento."));
+        }
     } catch (error) {
-        console.error('Cargar cursos:', {
-            message: error?.message ?? String(error),
-            stack: error?.stack
-        });
-        await showError("Error al cargar los cursos. Por favor, inténtalo de nuevo más tarde.");
+        console.error("Cargar cursos:", { message: error.message, stack: error.stack });
+        coursesContainer.replaceChildren(courseNode("p", "No se pudieron cargar los cursos. Inténtalo más tarde.", "message-error"));
     }
 }
 
-loadCourses();
+function closeCourseDetails() {
+    contentModal.style.display = "none";
+    detailTrigger?.focus();
+}
 
-document.addEventListener("click", async (event) => {
-    const button = event.target;
-    if (button.classList.contains("content-btn")) {
-        const courseId = button.dataset.content;
-
-        try {
-            const response = await fetch(`${apiUrl}/api/courses/detail?id=${courseId}`);
-            const data = await response.json();
-            const modules = data.modules.map(module => {
-                const topics = module.topics.map(topic => `
-                    <li>${topic.name}</li>
-                `)
-                    .join("");
-                return `
-                    <div class="module-card">
-                    <h3>${module.name}</h3>
-                    <ul class="topics-list">${topics}</ul>
-                    </div>
-                    `;
-            })
-                .join("");
-
-            const adviserPhone = data.adviser.phone.replace(/\D/g, '');
-            document.getElementById("contentData").innerHTML = `
-            <h2>Plan de estudios</h2>
-            <div class="modules-container">
-                ${modules}
-                <div class="module-card">
-                    <h3>Inscripción</h3>
-                    <p>Para poder incribirte es necesario que te pongas en contacto con el asesor:</p>
-                    <p><strong>${adviserPhone}</strong></p>
-                    <br>
-                    <button class="info-btn" onclick="openWhatsApp('${adviserPhone}')">
-                        Contactar por WhatsApp
-                    </button>
-                </div>
-            </div>
-            `;
-            document.getElementById("contentModal").style.display = "flex";
-        } catch (error) {
-            console.error('Cargar detalles del curso:', {
-                courseId,
-                message: error?.message ?? String(error),
-                stack: error?.stack
-            });
-            await showError("Error al cargar los detalles del curso. Por favor, inténtalo de nuevo más tarde.");
-        }
-    }
-    const modal = document.getElementById("contentModal");
-    modal.addEventListener("click", (e) => {
-        if (e.target === modal) {
-            modal.style.display = "none";
-        }
-    });
+closeContentButton.addEventListener("click", closeCourseDetails);
+contentModal.addEventListener("click", e => {
+    if (e.target === contentModal) closeCourseDetails();
 });
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && contentModal.style.display === "flex") closeCourseDetails();
+});
+
+coursesContainer.addEventListener("click", async event => {
+    const button = event.target.closest(".content-btn");
+    if (!button || button.disabled) return;
+    const courseId = button.dataset.content;
+    button.disabled = true;
+    detailTrigger = button;
+    try {
+        const response = await fetch(`${apiUrl}/api/courses/detail?id=${encodeURIComponent(courseId)}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const modules = courseNode("div", "", "modules-container");
+        for (const module of data.modules || []) {
+            const card = courseNode("div", "", "module-card");
+            const topics = courseNode("ul", "", "topics-list");
+            for (const topic of module.topics || []) topics.append(courseNode("li", topic.name));
+            card.append(courseNode("h3", module.name), topics);
+            modules.append(card);
+        }
+        const adviserPhone = String(data.adviser?.phone ?? "").replace(/\D/g, "");
+        const inscription = courseNode("div", "", "module-card");
+        inscription.append(courseNode("h3", "Inscripción"));
+        if (adviserPhone) {
+            inscription.append(courseNode("p", "Para inscribirte, ponte en contacto con el asesor:"),
+                courseNode("strong", adviserPhone), document.createElement("br"));
+            const whatsapp = courseNode("button", "Contactar por WhatsApp", "info-btn");
+            whatsapp.type = "button";
+            whatsapp.addEventListener("click", () => openWhatsApp(adviserPhone));
+            inscription.append(whatsapp);
+        } else {
+            inscription.append(courseNode("p", "El número de contacto no está disponible por el momento."));
+        }
+        modules.append(inscription);
+        contentData.replaceChildren(courseNode("h2", "Plan de estudios"), modules);
+    } catch (error) {
+        console.error("Cargar detalles del curso:", { courseId, message: error.message, stack: error.stack });
+        contentData.replaceChildren(courseNode("h2", "Detalles del curso"),
+            courseNode("p", "No se pudieron cargar los detalles. Inténtalo más tarde.", "message-error"));
+    } finally {
+        button.disabled = false;
+        contentModal.style.display = "flex";
+        closeContentButton.focus();
+    }
+});
+
+loadCourses();

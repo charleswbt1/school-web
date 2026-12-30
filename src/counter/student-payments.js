@@ -5,7 +5,7 @@ async function loadModals() {
     const receiptModalHtml = await receiptModalFile.text();
     document.getElementById("receiptModalTemplate").innerHTML = receiptModalHtml;
 }
-loadModals();
+onViewReady(loadModals);
 
 function getMonths(dateInit, dateEnd) {
     const months = [];
@@ -33,7 +33,7 @@ async function loadStudents() {
         const data = await response.json();
         students = data.students;
         document.getElementById("course-name").textContent = data.course_name;
-        const btnView = roleSession != "coordinator" ? 'style="display:none;"' : 'style="display:block;"';
+        const btnView = !can("payments.create") && !can("payments.delete") ? 'style="display:none;"' : 'style="display:block;"';
 
         let modules;
         if (data.model === 'async') {
@@ -119,12 +119,12 @@ async function loadStudents() {
                             title="Ver comprobante $${payment.amount}">
                             ${payment.amount > 0 ? `🔍` : `⚠️`}
                         </span>
-                        <span class="button-icon" ${btnView}
+                        <span class="button-icon" ${can("payments.read")?"":"hidden"}
                             onclick="viewReceipt('${student.id}','${payment.id}','${data.course_name}')"
                             title="Recibo $${payment.amount}">
                             ${payment.amount > 0 ? `🧾` : ``}
                         </span>  
-                        <span class="button-icon" ${btnView}
+                        <span class="button-icon" ${can("payments.delete")&&payment.source!=="stripe"?"":"hidden"}
                             onclick="deletePayment('${student.id}','${payment.id}',this)"
                             title="Eliminar $${payment.amount}">
                             ✖️
@@ -136,7 +136,7 @@ async function loadStudents() {
                     <div>${formatAmount(totalPaid)}</div>
                     ${images}
                     <div class="iuc-actions">
-                        <span class="button-icon" ${btnView}
+                        <span class="button-icon" ${(can("payments.create")&&can("files.upload"))?"":"hidden"}
                             onclick="viewPayment('${courseId}','${student.id}','${period.year}','${period.month}','cuota')"
                             title="Registrar pago">
                             ⬆️
@@ -156,12 +156,12 @@ async function loadStudents() {
                             title="Ver comprobante $${payment.amount}">
                             🔍
                         </span>
-                        <span class="button-icon" ${btnView}
+                        <span class="button-icon" ${can("payments.read")?"":"hidden"}
                             onclick="viewReceipt('${student.id}','${payment.id}','${data.course_name}')"
                             title="Recibo $${payment.amount}">
                             🧾
                         </span>  
-                        <span class="button-icon" ${btnView}
+                        <span class="button-icon" ${can("payments.delete")&&payment.source!=="stripe"?"":"hidden"}
                             onclick="deletePayment('${student.id}','${payment.id}',this)"
                             title="Eliminar $${payment.amount}">
                             ✖️
@@ -195,7 +195,7 @@ async function loadStudents() {
                             <div>${formatAmount(totalTitlePaid)}</div>
                             <div class="payment-images">${titleImages}</div>
                             <div class="iuc-actions">
-                                <span class="button-icon" ${btnView}
+                                <span class="button-icon" ${(can("payments.create")&&can("files.upload"))?"":"hidden"}
                                     onclick="viewPayment('${courseId}','${student.id}','${months.at(-1).year}','${months.at(-1).month}','titulo')"
                                     title="Registrar pago">
                                     ⬆️
@@ -229,7 +229,7 @@ async function loadStudents() {
         await showError("Fallo al cargar los pagos de los estudiantes");
     }
 }
-loadStudents();
+onViewReady(loadStudents);
 
 
 async function deletePayment(studentId, paymentId, button) {

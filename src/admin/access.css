@@ -1,0 +1,16 @@
+.access-page{max-width:1440px;margin:auto;padding:24px;min-height:70vh}
+.access-title,.access-card-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.access-title h1{font-size:26px;margin:0 0 6px}.access-title p,.access-help{color:#63758b;font-size:14px}
+#accessNotice{min-height:24px;margin:12px 0;color:#1e3a5f}#accessNotice.error{color:#a62135}
+.access-tabs{display:flex;gap:8px;margin-bottom:18px}.access-tabs button{background:#e6edf6;color:#1e3a5f;margin:0}.access-tabs button[aria-pressed=true]{background:#1e3a5f;color:white}
+.access-grid{display:grid;grid-template-columns:minmax(225px,280px) minmax(0,1fr);gap:18px;align-items:start}
+.access-card{background:#fff;border:1px solid #dce5ef;border-radius:14px;padding:20px;box-shadow:0 4px 14px #203a5910}.access-card h2{font-size:19px}.access-card h3{font-size:15px;margin:20px 0 8px}
+.access-card-heading button{margin:0;padding:8px 12px}.access-card label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13px}
+.access-card input:not([type=checkbox]),.access-card select,.access-card textarea{width:100%;padding:10px;border:1px solid #c9d5e3;border-radius:7px;color:#183653;background:#fff;margin:0;font-size:14px}
+.access-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.access-role{display:block;text-align:left;width:100%;margin:8px 0;background:#f0f4f9;color:#1e3a5f;padding:12px}.access-role:hover,.access-role.selected{background:#d7e7f8;color:#1e3a5f}.access-role small{display:block;margin-top:4px;color:#64748b}
+.access-permissions{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}.access-group{border:1px solid #dce5ef;border-radius:8px;padding:12px}.access-group h4{font-size:14px;margin:0 0 10px}
+.access-card .access-check{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:400;margin:5px 0;overflow-wrap:anywhere}.access-card .access-check input{width:16px;height:16px;flex-shrink:0;margin:0}
+.access-checks{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0}
+.access-page [hidden]{display:none!important}
+@media(max-width:760px){.access-page{padding:14px}.access-grid{grid-template-columns:1fr}.access-fields{grid-template-columns:1fr}.access-title{align-items:flex-start}.access-title h1{font-size:22px}}

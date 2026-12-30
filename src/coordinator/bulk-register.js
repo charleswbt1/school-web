@@ -9,8 +9,8 @@ async function loadCourses() {
         if (roleRegister) {
             return;
         }
-        if (roleSession === 'coordinator') {
-            const response = await fetch(`${apiUrl}/api/courses?coordinator_id=${userSession}`,
+        if (can('users.import')) {
+            const response = await fetch(`${apiUrl}/api/courses`,
                 {
                     credentials: 'include'
                 }
@@ -91,7 +91,11 @@ document.getElementById("csvForm").addEventListener("submit", async e => {
         if (!response.ok) {
             throw new Error(`Error al registrar ${result.message}`);
         }
-        await showSuccess("Registro Exitoso");
+        if (result.credentials?.length) {
+            const blob = new Blob([JSON.stringify(result.credentials,null,2)], {type:'application/json'});
+            const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='credenciales-temporales.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+        }
+        await showSuccess(`Registrados: ${result.created}. Conserva las credenciales temporales en un lugar seguro.`);
     } catch (error) {
         console.error('Error al registrar estudiantes:', {
             message: error?.message ?? String(error),

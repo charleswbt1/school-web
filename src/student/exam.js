@@ -148,6 +148,8 @@ async function finishExam() {
                 body: JSON.stringify({
 
                     exam_id: examId,
+                    student_id: studentId,
+                    job_id: jobId,
                     answers: selectedAnswers
 
                 })
@@ -160,22 +162,6 @@ async function finishExam() {
             await showError("Error al evaluar el examen.");
             return;
         }
-
-        await fetch(
-            `${apiUrl}/api/students/job-qualification`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                credentials: 'include',
-                body: JSON.stringify({
-                    student_id: studentId,
-                    qualification: Number(result.average),
-                    job_id: jobId
-                })
-            }
-        );
 
         if (!result.approved) {
             await showError(`Obtuviste ${result.score} de ${exam.questions.length}<br>Calificación: ${result.average.toFixed(1)}`);

@@ -75,14 +75,14 @@ async function loadPage() {
                         🔍
                     </span>
                     <span class="button-icon"
-                        onclick="deleteDocument('${student.id}','${type}','',this)"
+                        onclick="deleteDocument('${student.id}','${type}','',this)" ${can('documents.delete')?'':'hidden'}
                         title="Eliminar Documento ${type}">
                         ❌
                     </span>` : ``
 
                     }
                     <span class="button-icon"
-                        onclick="viewDocument('${student.id}','${type}')"
+                        onclick="viewDocument('${student.id}','${type}')" ${can('documents.create')&&can('files.upload')?'':'hidden'}
                         title="Registrar Documento">
                         ⬆️
                     </span>
@@ -124,19 +124,19 @@ async function loadPage() {
                                 <div class="iuc-actions">
                                     <span
                                         class="button-icon credential-icon"
-                                        onclick="generateCredential('${student.id}', this)"
+                                        onclick="generateCredential('${student.id}', this)" ${can('documents.pdf')?'':'hidden'}
                                         title="Credencial">
                                         🪪
                                     </span>
                                     <span
                                         class="button-icon certificate-icon"
-                                        onclick="showConstancyModal('${student.id}')"
+                                        onclick="showConstancyModal('${student.id}')" ${can('documents.pdf')?'':'hidden'}
                                         title="Constancia">
                                         📄
                                     </span>
                                     <span
                                         class="button-icon"
-                                        onclick="editStudent('${student.id}')"
+                                        onclick="editStudent('${student.id}')" ${can('students.update')&&can('users.update')?'':'hidden'}
                                         title="Editar Alumno">
                                         ✏️
                                     </span>
@@ -379,5 +379,6 @@ async function resetPassword(userId, nickName) {
         await showError("No se pudo actualizar");
         return;
     }
-    await showSuccess("Se restauro contraseña");
+    const data=await response.json();
+    await showSuccess("Contraseña temporal: "+data.temporary_password+"\nCompártela de forma privada.");
 }

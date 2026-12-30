@@ -1,5 +1,5 @@
 const roleRegister = new URLSearchParams(window.location.search).get('roleRegister');
-const roleSession = sessionStorage.getItem("role");
+const scopeRegister = new URLSearchParams(window.location.search).get("scopeRegister");
 const userSession = sessionStorage.getItem("userId");
 const teamSession = sessionStorage.getItem("team_id");
 
@@ -8,19 +8,18 @@ async function loadRoles() {
         const roleSelect = document.getElementById("role");
         const btnBulk = document.getElementById('btn-bulk');
 
-        roleSelect.innerHTML = `
-            <option value="">Selecciona Rol</option>            
-            <option value="student">Estudiante</option>
-            <option value="teacher">Docente</option>
-            <option value="adviser">Asesor</option>
-            <option value="counter">Contador</option>
-            <option value="coordinator">Coordinador</option>
-        `;
-        roleSelect.value = roleRegister || "student";
-        if (roleSession === 'coordinator') {
-            roleSelect.style.display = "block";
-            btnBulk.style.display = "block";
-        }
+        const response=await fetch(apiUrl+'/api/roles/assignable',{credentials:'include'});
+        if(!response.ok)throw new Error('No se pudieron consultar los roles');
+        const roles=await response.json();
+        const assignable = scopeRegister ? roles.filter(r=>r.scope===scopeRegister) : roles;
+        roleSelect.replaceChildren(new Option('Selecciona rol',''),...assignable.map(r=>{const option=new Option(r.name,r.id);option.dataset.scope=r.scope;return option;}));
+        roleSelect.value=roleRegister||'';
+        if (!roleSelect.value && assignable.length===1) roleSelect.value=assignable[0].id;
+        const studentRoles = assignable.filter(r=>r.scope==='self');
+        if (!roleSelect.value && !scopeRegister && !roleRegister && studentRoles.length===1) roleSelect.value=studentRoles[0].id;
+        roleSelect.style.display='block';
+        btnBulk.hidden=!can('users.import');
+        toggleStudentFields();
     } catch (error) {
         console.error('Error al cargar roles:', {
             message: error?.message ?? String(error),
@@ -33,14 +32,12 @@ loadRoles();
 
 async function loadCourses() {
     try {
-        if (roleRegister) {
+        if (roleRegister || scopeRegister) {
             return;
         }
         const select = document.getElementById("courseId");
-        if (roleSession === 'adviser' || roleSession === 'coordinator') {
-            const query = roleSession === 'adviser'
-                ? `?available=true&adviser_id=${userSession}`
-                : `?available=true&coordinator_id=${userSession}`;
+        if (can('students.create') && can('courses.read')) {
+            const query = '?available=true'; // El backend filtra por los equipos y cursos autorizados.
             const response = await fetch(`${apiUrl}/api/courses${query}`,
                 {
                     credentials: 'include'
@@ -73,9 +70,9 @@ loadCourses();
 
 async function loadAdvisers() {
     try {
-        if (roleSession === 'adviser' || roleSession === 'coordinator') {
+        if (can('students.create') && can('users.read') && (!scopeRegister || scopeRegister === 'self')) {
             const adviserSelect = document.getElementById("adviserId");
-            const response = await fetch(`${apiUrl}/api/users?role=adviser`,
+            const response = await fetch(`${apiUrl}/api/users?scope=adviser`,
                 {
                     credentials: 'include'
                 }
@@ -111,7 +108,7 @@ function toggleStudentFields() {
     const course = document.getElementById("courseId");
     const adviser = document.getElementById("adviserId");
 
-    if (role === "student" && (roleSession === 'adviser' || roleSession === 'coordinator')) {
+    if (document.getElementById("role").selectedOptions[0]?.dataset.scope === "self" && can('students.create')) {
         course.style.display = "block";
         adviser.style.display = "block";
     } else {
@@ -131,7 +128,7 @@ document.getElementById("registerForm").addEventListener("submit", async (e) => 
         submitButton.disabled = true;
         submitButton.style.opacity = ".7";
         const roleSelected = document.getElementById("role").value;
-        if (roleSelected === 'student' && (roleSession === 'adviser' || roleSession === 'coordinator')) {
+        if (document.getElementById('role').selectedOptions[0]?.dataset.scope === 'self' && can('students.create')) {
             if (!document.getElementById("courseId").value) {
                 showError("Selecciona un curso para el estudiante");
                 return;
@@ -172,7 +169,7 @@ document.getElementById("registerForm").addEventListener("submit", async (e) => 
             return;
         }
 
-        if (roleSelected === 'student' && (roleSession === 'adviser' || roleSession === 'coordinator')) {
+        if (document.getElementById('role').selectedOptions[0]?.dataset.scope === 'self' && can('students.create')) {
             const student = {
                 user_id: userData.id,
                 course_id: document.getElementById("courseId").value,
@@ -212,7 +209,7 @@ document.getElementById("registerForm").addEventListener("submit", async (e) => 
     }
 });
 
-document.addEventListener('DOMContentLoaded', () => {
+onViewReady(() => {
     const btnBulk = document.getElementById('btn-bulk');
     if (btnBulk) {
         btnBulk.addEventListener('click', () => {

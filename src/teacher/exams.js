@@ -28,7 +28,7 @@ async function loadExams() {
                     <td>${exam.description}</td>
                       <td>
                         <button
-                            onclick="editExam('${exam.id}')">
+                            onclick="editExam('${exam.id}')" ${can('exams.update')?'':'hidden'}>
                             Editar
                         </button>
                     </td>
@@ -56,7 +56,7 @@ function editExam(id) {
 
 loadExams();
 
-document.addEventListener('DOMContentLoaded', () => {
+onViewReady(() => {
     const btnAdd = document.getElementById('btn-add-exam');
     if (btnAdd) {
         btnAdd.addEventListener('click', () => {

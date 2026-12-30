@@ -1,9 +1,9 @@
 async function loadTable() {
     try {
-        if (role !== 'coordinator') {
+        if (!can('users.create')) {
             document.getElementById('btn-add').style.display = 'none';
         }
-        const response = await fetch(`${apiUrl}/api/users?role=teacher`,
+        const response = await fetch(`${apiUrl}/api/users?scope=teacher`,
             {
                 credentials: 'include'
             }
@@ -20,7 +20,7 @@ async function loadTable() {
                 <td>${element.first_name} ${element.last_name} ${element.second_last_name}</td>
                 <td>${element.phone}</td>
                 <td>${element.email}</td>
-                <td>${role === 'coordinator'
+                <td>${can('users.update')
                 ? `<label class="switch">
                         <input
                             type="checkbox"
@@ -90,13 +90,13 @@ function addSwitchEvents() {
     });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+onViewReady(() => {
     loadTable();
 
     const btnAdd = document.getElementById('btn-add');
     if (btnAdd) {
         btnAdd.addEventListener('click', () => {
-            window.location.href = '../adviser/register.html?roleRegister=teacher';
+            window.location.href = '../adviser/register.html?scopeRegister=teacher';
         });
     }
 });

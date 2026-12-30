@@ -46,6 +46,7 @@ modalPay.addEventListener("click", (e) => {
     }
 });
 function viewPayment(courseId, studentId, y, m, t) {
+    if (!can("payments.create") || !can("files.upload")) return;
     const student = students.find(student => student.id === studentId);
     document.getElementById("bill-year").textContent = y;
     document.getElementById("bill-month").textContent = m;
@@ -72,6 +73,7 @@ invoiceImage.addEventListener("change", (e) => {
 const payForm = document.getElementById("payForm");
 payForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (!can("payments.create") || !can("files.upload")) return;
     const submitButton = e.target.querySelector('button[type="submit"]');
     const studentId = document.getElementById("student-id-pay").textContent;
     try {

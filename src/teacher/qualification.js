@@ -45,7 +45,7 @@ async function loadQualifications() {
 
                     <td>
                         <button
-                            onclick="saveQualification('${module.id}', ${module.qualification}, ${index}, this)">
+                            onclick="saveQualification('${module.id}', ${module.qualification}, ${index}, this)" ${can('qualifications.manage')?'':'hidden'}>
                             Guardar
                         </button>
                     </td>
@@ -86,7 +86,7 @@ async function loadQualifications() {
                         </td>
                         <td>
                             <button
-                                onclick="saveJobQualification('${student.id}', '${job.id}', this)">
+                                onclick="saveJobQualification('${student.id}', '${job.id}', this)" ${can('qualifications.manage')?'':'hidden'}>
                                 Guardar
                             </button>                            
                         </td>

@@ -31,7 +31,7 @@ async function loadSquads() {
                 <td>${squad.state}</td>
                 <td>
                     <button
-                        onclick="editSquad('${squad.id}')">
+                        onclick="editSquad('${squad.id}')" ${can('squads.update')?'':'hidden'}>
                         Editar
                     </button>
 
@@ -59,7 +59,7 @@ function editSquad(id) {
     window.location.href = `squad-edit.html?id=${id}`;
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+onViewReady(() => {
     loadSquads();
 
     const btnAdd = document.getElementById('btn-add-squad');

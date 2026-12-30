@@ -53,7 +53,7 @@ function updateStats() {
     pendingCount: students.length - Object.values(counts).reduce((a, b) => a + b, 0)
   };
   Object.entries(values).forEach(([id, value]) => { document.getElementById(id).textContent = value; });
-  els.save.disabled = isSaving || !els.course.value || !els.date.value || !students.length;
+  els.save.disabled = !can("attendance.manage") || isSaving || !els.course.value || !els.date.value || !students.length;
 }
 function render() {
   els.body.replaceChildren();
@@ -76,7 +76,7 @@ function render() {
     Object.entries(STATUS).forEach(([code, label]) => {
       const option = document.createElement('label'); option.className = 'option'; option.dataset.status = code;
       const input = document.createElement('input'); input.type = 'radio'; input.name = `attendance-${student.id}`;
-      input.value = code; input.checked = statuses.get(student.id) === code;
+      input.disabled = !can("attendance.manage"); input.value = code; input.checked = statuses.get(student.id) === code;
       input.addEventListener('change', () => { statuses.set(student.id, code); updateStats(); setFeedback('Hay cambios sin guardar.'); });
       const text = document.createElement('span'); text.textContent = label;
       option.append(input, text); group.append(option);
@@ -127,7 +127,7 @@ async function loadAttendance() {
   }
 }
 async function saveAttendance() {
-  if (isSaving || !els.course.value || !els.date.value || !students.length) return;
+  if (!can("attendance.manage") || isSaving || !els.course.value || !els.date.value || !students.length) return;
   const pending = students.filter(student => !statuses.has(student.id));
   if (pending.length) {
     setFeedback(`Faltan ${pending.length} estudiantes por registrar. Completa todos antes de guardar.`);

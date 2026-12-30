@@ -1,0 +1,74 @@
+/* Shell y tablas comunes del portal privado. No se carga en el sitio público ni en los recibos impresos. */
+:root {
+    --iuc-navy: #173457;
+    --iuc-ink: #192d44;
+    --iuc-muted: #60738a;
+    --iuc-line: #e1e8f0;
+    --iuc-panel: #fff;
+    --iuc-canvas: #f3f6fa;
+}
+body.iuc-portal {
+    background: var(--iuc-canvas);
+    color: var(--iuc-ink);
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+.iuc-portal * { font-family: inherit; }
+.iuc-portal [hidden] { display: none !important; }
+.iuc-portal :focus-visible { outline: 3px solid #78a6e3; outline-offset: 2px; }
+.iuc-portal .iuc-top-header { padding: 0 clamp(16px,3vw,42px); height: 74px; gap: 20px; border-bottom: 1px solid #e7edf5; box-shadow: none; }
+.iuc-portal .iuc-top-header .top-banner { width:auto; min-width:0; flex:1; }
+.iuc-portal .iuc-top-header .top-logo { margin:0; display:block; width:auto; height:auto; max-height:54px; max-width:100%; object-fit:contain; }
+.iuc-portal .iuc-top-header .login-btn { margin:0; white-space:nowrap; border-radius:8px; background:#edf2f8; color:#173457; border:1px solid #d9e3ef; font-weight:650; padding:10px 14px; }
+.iuc-portal .iuc-top-header .login-btn:hover { background:#dce8f6; }
+.iuc-portal .iuc-top-nav { padding:0 clamp(18px,3vw,42px); overflow:visible; gap:8px; background:var(--iuc-navy); height:48px; }
+.iuc-portal .iuc-top-nav>a,.portal-nav-group>summary { display:block; font-size:13px; font-weight:600; padding:11px 13px; border-radius:7px; cursor:pointer; color:white; }
+.portal-nav-group { position:relative; flex:0 0 auto; }
+.portal-nav-group>summary { list-style:none; }
+.portal-nav-group>summary::-webkit-details-marker { display:none; }
+.portal-nav-group>summary::after { content:" ▾"; margin-left:5px; color:#b7cbe4; }
+.portal-nav-group.current>summary,.portal-nav-group[open]>summary,.portal-nav-group>summary:hover { background:#ffffff24; }
+.portal-nav-links { position:absolute; top:calc(100% + 5px); left:0; min-width:210px; padding:6px; background:#fff; border:1px solid var(--iuc-line); border-radius:12px; box-shadow:0 12px 36px #1734572b; }
+.iuc-portal .iuc-top-nav .portal-nav-links a { color:var(--iuc-ink); margin:0; border-radius:7px; font-weight:550; }
+.iuc-portal .iuc-top-nav .portal-nav-links a:hover,.iuc-portal .iuc-top-nav .portal-nav-links a[aria-current=page] { background:#e9f0fa;color:#173457; }
+.portal-status { max-width:650px; margin:154px auto 24px; padding:24px; background:white; border:1px solid var(--iuc-line); border-radius:14px; text-align:center; }
+.portal-status button { display:block; margin:16px auto 0; }
+.iuc-portal .info-section { margin:0; padding:26px clamp(16px,3vw,40px) 40px; min-width:0; }
+.iuc-portal .section-header { gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+.iuc-portal .section-header h2 { font-size:clamp(23px,2.2vw,29px); line-height:1.2; font-weight:750; letter-spacing:-.035em; }
+.iuc-portal .section-header button { margin:0; font-weight:650; padding:10px 16px; }
+.iuc-portal .table-container { background:var(--iuc-panel); border:1px solid var(--iuc-line); border-radius:13px; box-shadow:0 5px 16px #17345708; overflow-x:auto; min-width:0; }
+.iuc-portal .style-table { width:100%; border-collapse:separate; border-spacing:0; font-size:14px; line-height:1.5; color:var(--iuc-ink); font-variant-numeric:tabular-nums; }
+.iuc-portal .style-table th,.iuc-portal .style-table td { border:0; border-bottom:1px solid #e7edf4; padding:13px 16px; text-align:left; vertical-align:middle; }
+.iuc-portal .style-table th { background:#eaf0f7; color:#314b69; font-weight:700; font-size:12px; letter-spacing:.02em; white-space:nowrap; }
+.iuc-portal .style-table td { overflow-wrap:anywhere; }
+.iuc-portal .style-table tbody tr:nth-child(even):not([class*="row-"]) { background:#f9fbfd; }
+.iuc-portal .style-table tbody tr:hover { background:#eff5fc; }
+.iuc-portal .style-table tbody tr:last-child td { border-bottom:0; }
+.iuc-portal .style-table td[colspan].portal-table-empty,.iuc-portal .style-table tbody tr:only-child td[colspan] { padding:28px 16px; text-align:center; color:var(--iuc-muted); }
+.iuc-portal .style-table .button-container { gap:6px; margin:0; align-items:center; }
+.iuc-portal .style-table button { background:white; border:1px solid #cdd9e8; border-radius:7px; color:#20456e; font-size:12px; font-weight:650; line-height:1.35; padding:7px 10px; margin:2px; white-space:nowrap; }
+.iuc-portal .style-table button:hover { background:#e7f0fc; border-color:#a7bedc; color:#163959; }
+.iuc-portal .style-table .button-icon { min-width:28px; min-height:28px; border-radius:6px; border:1px solid #dce6f0; background:#fff; font-size:15px; }
+.iuc-portal .style-table .button-icon:hover { background:#eaf2fc; }
+.iuc-portal .style-table .row-active { background:#f0faf5; }
+.iuc-portal .style-table .row-inactive { background:#fff2f3; }
+.iuc-portal .style-table .row-pending { background:#fffaed; }
+.iuc-portal .style-table .row-active>td:first-child { box-shadow:inset 3px 0 #23936a; }
+.iuc-portal .style-table .row-inactive>td:first-child { box-shadow:inset 3px 0 #cd5a62; }
+.iuc-portal .style-table .row-pending>td:first-child { box-shadow:inset 3px 0 #c38a26; }
+.portal-table-tools { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:0 0 12px; }
+.portal-table-tools input { min-width:0; width:min(320px,100%); height:42px; border:1px solid #cfdbe9; border-radius:9px; background:white; padding:0 14px; color:var(--iuc-ink); font-size:14px; }
+.portal-table-tools span { color:var(--iuc-muted); font-size:12px; white-space:nowrap; font-weight:600; }
+@media(max-width:768px) {
+    .iuc-portal .iuc-top-nav { height:auto; max-height:calc(100dvh - 72px); overflow:auto; gap:4px; padding:10px 14px; }
+    .portal-nav-links { position:static; min-width:0; margin:3px 0 6px; box-shadow:none; }
+    .iuc-portal .iuc-top-header { gap:10px; padding:0 12px; height:72px; }
+    .iuc-portal .iuc-top-header .hamburger { width:40px;height:40px;display:grid;place-items:center;font-size:21px;padding:0;flex-shrink:0; }
+    .iuc-portal .iuc-top-header .top-logo { max-height:46px; }
+    .iuc-portal .iuc-top-header .login-btn { font-size:12px;padding:9px 10px; }
+    .portal-status { margin:96px 16px 20px; }
+    .iuc-portal .info-section { padding:20px 14px 30px; }
+    .iuc-portal .style-table { min-width:550px; }
+    .iuc-portal .style-table th,.iuc-portal .style-table td { padding:11px 12px; }
+    .portal-table-tools { flex-wrap:wrap; gap:8px; }
+}

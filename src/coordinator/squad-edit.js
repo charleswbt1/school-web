@@ -1,6 +1,6 @@
 const squadId = new URLSearchParams(window.location.search).get('id');
 
-document.addEventListener('DOMContentLoaded', () => {
+onViewReady(() => {
     loadSquad();
     document
         .getElementById('squadForm')

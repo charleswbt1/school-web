@@ -665,3 +665,22 @@ input:checked+.slider {
         flex: 1;
     }
 }
+/* Navegación superior (sin reservar ancho para el menú lateral) */
+#sidebar-container{display:none}
+body{display:block}
+.main-container{margin:126px 0 0;width:100%;min-width:0}
+.iuc-top-header{left:0;right:0;height:74px;z-index:101;padding:0 24px}
+.iuc-top-header .top-logo{max-height:58px;max-width:100%;object-fit:contain}
+.iuc-top-header .hamburger{display:none}
+.iuc-top-header .login-btn{margin:0}
+.iuc-top-nav{position:fixed;top:74px;left:0;right:0;height:48px;background:#1e3a5f;display:flex;gap:3px;align-items:center;overflow-x:auto;padding:0 18px;z-index:100;white-space:nowrap;box-shadow:0 3px 10px #0d2c5a22}
+.iuc-top-nav a{display:block;color:#fff;text-decoration:none;font-size:14px;padding:12px 11px;border-radius:6px;flex-shrink:0}
+.iuc-top-nav a:hover,.iuc-top-nav a[aria-current=page]{background:#ffffff24}
+#alertMessage{white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:768px){
+.main-container{margin:76px 0 0;width:100%;padding:0}
+.iuc-top-header{padding:0 12px;height:72px}
+.iuc-top-header .hamburger{display:block;margin:0;padding:8px 12px}
+.iuc-top-nav{display:none;top:72px;height:auto;max-height:calc(100dvh - 72px);overflow:auto;flex-direction:column;align-items:stretch;padding:8px 14px}
+.iuc-top-nav.open{display:flex}
+}

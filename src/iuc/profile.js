@@ -30,7 +30,9 @@ loadPage();
 
 /*Editar Alumno*/
 const editStudentModal = document.getElementById("editStudentModal");
+document.getElementById("editStudentForm").hidden = !can("profile.update");
 function editStudent() {
+    if (!can("profile.update")) { if (can("profile.password")) editPassword(); return; }
     document.getElementById("editFirstName").value = userData.first_name;
     document.getElementById("editLastName").value = userData.last_name;
     document.getElementById("editSecondLastName").value = userData.second_last_name;
@@ -86,6 +88,7 @@ document.getElementById("editStudentForm").addEventListener("submit", async (e) 
 /*Editar Pass*/
 const editPasswordModal = document.getElementById("editPasswordModal");
 function editPassword() {
+    if (!can("profile.password")) return;
     closeEditStudent();
     document.getElementById("password").value = '';
     document.getElementById("confirmPassword").value = '';
@@ -104,11 +107,12 @@ document.getElementById("editPasswordForm").addEventListener("submit", async (e)
     e.preventDefault();
     const password = document.getElementById("password").value.trim();
     const confirmPassword = document.getElementById("confirmPassword").value.trim();
-    if (password != confirmPassword || password.length < 4) {
-        document.getElementById("passwordMessage").textContent = "Confirma correctamente tu nueva contraseña (no menor de 4 caracteres)";
+    if (password != confirmPassword || password.length < 8) {
+        document.getElementById("passwordMessage").textContent = "Confirma correctamente tu nueva contraseña (no menor de 8 caracteres)";
         return;
     }
     const requestBody = {
+        current_password: document.getElementById("currentPassword").value,
         new_password: password
     };
 
@@ -130,5 +134,6 @@ document.getElementById("editPasswordForm").addEventListener("submit", async (e)
     }
     closeEditPassword();
     await showSuccess(json.message);
-    loadPage();
+    sessionStorage.clear();
+    window.location.replace("../home/index.html");
 });

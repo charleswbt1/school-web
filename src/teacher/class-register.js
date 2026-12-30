@@ -5,6 +5,13 @@ const teacherId = params.get("teacher_id");
 let classeId;
 let savingClasses = false;
 let loadedModuleId = null;
+function mayWriteClass(){return can(classeId?"classes.update":"classes.create");}
+function syncClassActions(){
+    const allowed=mayWriteClass();
+    for(const id of ["addClassBtn","addMaterialClassBtn","addClassJobBtn","addExamJobBtn","saveClassBtn"]) document.getElementById(id).hidden=!allowed;
+    for(const el of document.querySelectorAll("#mediaClassContainer input,#materialClassContainer input,#mediaClassJobContainer input")) el.disabled=!allowed || el.type==="file"&&!can("files.upload");
+    for(const el of document.querySelectorAll(".delete-media,.delete-job,.material-delete,.file-btn")) el.hidden=!allowed || el.classList.contains("file-btn")&&!can("files.upload");
+}
 let originalFiles = new Set();
 const previewUrls = new Set();
 const pendingUploads = new WeakMap();
@@ -81,15 +88,15 @@ async function loadClasses() {
     materialClassContainer.innerHTML = "";
     mediaClassJobContainer.innerHTML = "";
     if (!data || data.length === 0) {
-        addMedia();
-        addClassJob();
-        addMaterialClass();
+        if(mayWriteClass()){addMedia();addClassJob();addMaterialClass();}
+        syncClassActions();
         return;
     }
     classeId = data[0].id;
     data[0].medias?.forEach(media => addMedia(media));
     data[0].jobs?.forEach(job => addClassJob(job));
     data[0].materials?.forEach(material => addMaterialClass(material));
+    syncClassActions();
 }
 document.getElementById("moduleSelect").addEventListener("change", () => {
     if (!savingClasses) loadClasses().catch(error => showError(error.message));
@@ -118,6 +125,7 @@ function addMedia(media = {}) {
     `;
     div.querySelector(".delete-media").addEventListener("click", () => div.remove());
     mediaClassContainer.appendChild(div);
+    syncClassActions();
 }
 function addClassJob(classJob = {}) {
     const isExam = classJob?.name === 'EXAMEN';
@@ -171,6 +179,7 @@ function addClassJob(classJob = {}) {
         div.remove();
     });
     mediaClassJobContainer.appendChild(div);
+    syncClassActions();
 }
 function addMaterialClass(material = {}) {
     const div = document.createElement("div");
@@ -219,6 +228,7 @@ function addMaterialClass(material = {}) {
         div.remove();
     });
     materialClassContainer.appendChild(div);
+    syncClassActions();
 }
 
 function bindFilePreview(div, selector, originalUrl) {
@@ -226,7 +236,7 @@ function bindFilePreview(div, selector, originalUrl) {
     const button = div.querySelector(".file-btn");
     const preview = div.querySelector(".preview-image");
     let localUrl;
-    button.addEventListener("click", () => { if (!savingClasses) input.click(); });
+    button.addEventListener("click", () => { if (!savingClasses && mayWriteClass() && can("files.upload")) input.click(); });
     input.addEventListener("change", () => {
         const file = input.files[0];
         if (!file) return;
@@ -272,7 +282,7 @@ async function deleteStoredFile(url) {
 document.getElementById("classForm").addEventListener("submit", saveClasses);
 async function saveClasses(e) {
     e.preventDefault();
-    if (savingClasses) return;
+    if (savingClasses || !mayWriteClass()) return;
     const form = e.currentTarget;
     const moduleSelect = document.getElementById("moduleSelect");
     const moduleId = moduleSelect.value;
@@ -338,7 +348,7 @@ async function saveClasses(e) {
         const obsolete = [...originalFiles].filter(url => !currentFiles.has(url));
         originalFiles = currentFiles;
         loadedModuleId = null;
-        const cleanup = await Promise.allSettled(obsolete.map(deleteStoredFile));
+        const cleanup = await Promise.allSettled(obsolete.map(url=>can("files.delete")?deleteStoredFile(url):Promise.reject(new Error("Sin permiso para eliminar archivos"))));
         const failed = obsolete.filter((url, index) => cleanup[index].status === "rejected");
         if (failed.length) console.error("Archivos pendientes de eliminar:", failed);
         await loadClasses();

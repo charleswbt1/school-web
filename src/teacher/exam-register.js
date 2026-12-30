@@ -5,7 +5,7 @@ async function loadExam() {
     try {
         document.getElementById("examTitle").textContent = examId ? "Editar Examen" : "Crear Examen";
         document.getElementById("examBtn").textContent = examId ? "Actualizar Examen" : "Guardar Examen";
-        document.getElementById("deleteExamBtn").style.display = examId ? "block" : "none";
+        document.getElementById("deleteExamBtn").hidden = !examId || !can("exams.delete");
         if (!examId) {
             return;
         }

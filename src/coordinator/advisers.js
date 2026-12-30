@@ -1,6 +1,6 @@
 async function loadTable() {
     try {
-        const response = await fetch(`${apiUrl}/api/users?role=adviser`,
+        const response = await fetch(`${apiUrl}/api/users?scope=adviser`,
             {
                 credentials: 'include'
             }
@@ -27,7 +27,7 @@ async function loadTable() {
                 <td>${element.phone}</td>
                 <td>${element.email}</td>
                 <td>
-                    <label class="switch">
+                    ${can("users.update") ? `<label class="switch">
                         <input
                             type="checkbox"
                             class="status-switch"
@@ -35,7 +35,7 @@ async function loadTable() {
                             ${element.state === "active" ? "checked" : ""}
                         >
                         <span class="slider"></span>
-                    </label>
+                    </label>` : element.state === 'active' ? 'Activo' : 'Inactivo'}
                 </td>
             </tr>
         `).join('');
@@ -109,14 +109,14 @@ function addSwitchEvents() {
         });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+onViewReady(() => {
     loadTable();
 
     const btnAdd = document.getElementById('btn-add');
 
     if (btnAdd) {
         btnAdd.addEventListener('click', () => {
-            window.location.href = '../adviser/register.html?roleRegister=adviser';
+            window.location.href = '../adviser/register.html?scopeRegister=adviser';
         });
     }
 });

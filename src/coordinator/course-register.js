@@ -1,4 +1,18 @@
 const courseId = new URLSearchParams(window.location.search).get('id');
+const coordinatorSelect = document.getElementById('coordinatorId');
+async function loadCoordinators() {
+    if (scope() === 'coordinator' && !courseId) {
+        coordinatorSelect.replaceChildren(new Option('Mi coordinación', sessionStorage.getItem('userId')));
+        coordinatorSelect.disabled = true;
+        return;
+    }
+    const response = await fetch(apiUrl+'/api/users?scope=coordinator&state=active',{credentials:'include'});
+    if(!response.ok)throw new Error('No se pudieron consultar coordinadores');
+    const coordinators = await response.json();
+    coordinatorSelect.replaceChildren(new Option('Selecciona coordinación',''),
+        ...coordinators.map(user=>new Option([user.first_name,user.last_name,user.second_last_name].filter(Boolean).join(' '),user.id)));
+}
+
 
 async function loadSquads() {
     try {
@@ -64,7 +78,7 @@ async function loadContents() {
 
 async function loadAdvisers() {
     try {
-        const response = await fetch(`${apiUrl}/api/users?role=adviser&state=active`,
+        const response = await fetch(`${apiUrl}/api/users?scope=adviser&state=active`,
             {
                 credentials: 'include'
             }
@@ -95,7 +109,7 @@ async function loadAdvisers() {
 
 async function loadTeachers() {
     try {
-        const response = await fetch(`${apiUrl}/api/users?role=teacher&state=active`,
+        const response = await fetch(`${apiUrl}/api/users?scope=teacher&state=active`,
             {
                 credentials: 'include'
             }
@@ -130,20 +144,20 @@ async function loadCourse() {
             return;
         }
         document.getElementById('courseBtn').textContent = 'Actualizar Curso';
-        document.getElementById('costInscription').style.display = 'block';
-        document.getElementById('costQuota').style.display = 'block';
-        document.getElementById('costReinscription').style.display = 'block';
-        document.getElementById('costReinscription').style.display = 'block';
-        document.getElementById('costTitle').style.display = 'block';
-        document.getElementById('costTitleTwo').style.display = 'block';
-        document.getElementById('costInscriptionText').style.display = 'block';
-        document.getElementById('costQuotaText').style.display = 'block';
-        document.getElementById('costReinscriptionText').style.display = 'block';
-        document.getElementById('costReinscriptionText').style.display = 'block';
-        document.getElementById('costTitleText').style.display = 'block';
-        document.getElementById('costTitleTwoText').style.display = 'block';
+        document.getElementById('costInscription').hidden = false;
+        document.getElementById('costQuota').hidden = false;
+        document.getElementById('costReinscription').hidden = false;
+        document.getElementById('costReinscription').hidden = false;
+        document.getElementById('costTitle').hidden = false;
+        document.getElementById('costTitleTwo').hidden = false;
+        document.getElementById('costInscriptionText').hidden = false;
+        document.getElementById('costQuotaText').hidden = false;
+        document.getElementById('costReinscriptionText').hidden = false;
+        document.getElementById('costReinscriptionText').hidden = false;
+        document.getElementById('costTitleText').hidden = false;
+        document.getElementById('costTitleTwoText').hidden = false;
         const buttonRemove = document.getElementById('button-remove');
-        buttonRemove.removeAttribute('hidden');
+        buttonRemove.hidden = !can('courses.delete');
 
 
         const response = await fetch(`${apiUrl}/api/courses?id=${courseId}`,
@@ -157,6 +171,13 @@ async function loadCourse() {
 
         const jsonResponse = await response.json();
         const course = jsonResponse[0];
+        if(!course)throw new Error('Curso no encontrado');
+        if(!Array.from(coordinatorSelect.options).some(o=>o.value===course.coordinator_id)) {
+            coordinatorSelect.add(new Option(course.coordinator_id,course.coordinator_id));
+        }
+        coordinatorSelect.value=course.coordinator_id;
+        coordinatorSelect.disabled=true; // La reasignación es una operación distinta.
+
 
         document.getElementById("name").value = course.name
         document.getElementById("description").value = course.description
@@ -223,6 +244,7 @@ async function removeCourse() {
 
 async function init() {
     await Promise.all([
+        loadCoordinators(),
         loadSquads(),
         loadContents(),
         loadAdvisers(),
@@ -230,7 +252,7 @@ async function init() {
     ]);
     await loadCourse();
 }
-init();
+init().catch(error=>showError(error.message));
 
 document.getElementById("courseForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -239,6 +261,7 @@ document.getElementById("courseForm").addEventListener("submit", async (e) => {
     submitButton.style.opacity = ".7";
 
     const body = {
+        coordinator_id: coordinatorSelect.value,
         name: document.getElementById("name").value,
         description: document.getElementById("description").value,
         type: document.getElementById("type").value,
@@ -282,7 +305,8 @@ document.getElementById("courseForm").addEventListener("submit", async (e) => {
             throw new Error("Error al crear curso");
         }
         await showSuccess("Registro Exitoso");
-        document.getElementById("courseForm").reset();
+        if (courseId) await loadCourse();
+        else { const coordinator = coordinatorSelect.value; document.getElementById("courseForm").reset(); coordinatorSelect.value=coordinator; }
     } catch (error) {
         console.error('Registrar curso:', {
             message: error?.message ?? String(error),

@@ -115,12 +115,12 @@ function createDocumentTable(student) {
                         title="Ver Documento ${d.type}">
                         🔍
                     </span>
-                    <span class="button-icon" style="display:${d.button ? "block" : "none"};"
+                    <span class="button-icon" style="display:${d.button && can("documents.delete") ? "block" : "none"};"
                         onclick="deleteDocument('${student.id}','${d.type}','',this)"
                         title="Eliminar Documento ${d.type}">
                         ❌
                     </span>`
-                : `<span class="button-icon" style="display:${d.button ? "block" : "none"};"
+                : `<span class="button-icon" style="display:${d.button && can("documents.create") && can("files.upload") ? "block" : "none"};"
                         onclick="viewDocument('${student.id}', '${d.type}')"
                         title="Registrar Documento">
                         ⬆️
@@ -217,7 +217,7 @@ async function getClassesMediaSync(data, moduleId) {
                     </button>`
                     : studentJob?.score >= 8 ?
                         `Examen realizado`
-                        : `<button onclick="showExam('${data.student.id}', '${data.course.id}', '${job.link}', '${job.id}')">
+                        : `<button ${can("exams.take")?"":"hidden"} onclick="showExam('${data.student.id}', '${data.course.id}', '${job.link}', '${job.id}')">
                             Presentar Examen
                         </button>`
                 }
@@ -225,11 +225,11 @@ async function getClassesMediaSync(data, moduleId) {
                     ? `<button onclick="showVideo('${studentJob.link}')">
                         Ver
                     </button>
-                    <button onclick="deleteDocument('${data.student.id}','job','${job.id}',this)">
+                    <button ${can("documents.delete")?"":"hidden"} onclick="deleteDocument('${data.student.id}','job','${job.id}',this)">
                         Eliminar
                     </button>`
                     : job.link.startsWith("http")
-                        ? `<button onclick="viewDocument('${data.student.id}', 'job', '${job.id}')">
+                        ? `<button ${can("documents.create")&&can("files.upload")?"":"hidden"} onclick="viewDocument('${data.student.id}', 'job', '${job.id}')">
                             Subir Evidencia
                         </button>`
                         : ''
@@ -301,6 +301,7 @@ function messageCoordinator(phone, curso, student) {
 }
 
 async function paymentLink(studentId, moduleIndex, paymentType) {
+    if(!can("payments.checkout"))return;
     const index = Number(moduleIndex);
     const months = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO'];
     const cuota = paymentType === 'titulo' ? 6000 : index === 0 ? 1000 : 500;

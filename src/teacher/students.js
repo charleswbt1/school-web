@@ -30,7 +30,7 @@ async function loadStudents() {
                     <td>${student.notes?.length ?? 0} / ${student.modulesTotal}</td>
                       <td>
                         <button
-                            onclick="viewStudent('${student.id}','${student.content_id}')">
+                            onclick="viewStudent('${student.id}','${student.content_id}')" ${['students.read','contents.read','classes.read'].every(can)?'':'hidden'}>
                             Calificaciones
                         </button>
                     </td>

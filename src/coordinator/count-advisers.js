@@ -2,7 +2,7 @@ const courseId = new URLSearchParams(window.location.search).get("id");
 
 async function loadTable() {
     try {
-        const usersResponse = await fetch(`${apiUrl}/api/users?role=adviser`,
+        const usersResponse = await fetch(`${apiUrl}/api/users?scope=adviser`,
             {
                 credentials: 'include'
             }

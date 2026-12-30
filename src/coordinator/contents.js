@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+onViewReady(() => {
     loadContents();
 
     document.getElementById('btn-add').addEventListener('click', () => {
@@ -40,7 +40,7 @@ async function loadContents() {
                 <td>${content.state}</td>
                 <td>
                     <button
-                        onclick="editContent('${content.id}')">
+                        onclick="editContent('${content.id}')" ${can('contents.update')?'':'hidden'}>
                         Editar
                     </button>
                 

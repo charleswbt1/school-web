@@ -45,7 +45,7 @@ const ENABLE_AUTO_REFRESH = false; // Activar tras validar costos o implementar 
 const POLL_MS = 10000;
 const CONVERSATION_MS = 30000;
 
-document.addEventListener('DOMContentLoaded', init);
+onViewReady(init);
 
 async function init() {
     messageForm.addEventListener('submit', sendMessage);
@@ -364,6 +364,7 @@ function renderMessages() {
 }
 
 async function sendMessage(event) {
+    if (!can("chat.send")) { event.preventDefault(); return; }
     event.preventDefault();
 
     const text = messageInput.value.trim();
@@ -411,6 +412,7 @@ async function sendMessage(event) {
 }
 
 async function openNewConversationDialog() {
+    if(!can("chat.create") || !can("chat.contacts")) return;
 
     if (isCreatingConversation) return;
 
@@ -435,6 +437,7 @@ async function openNewConversationDialog() {
 }
 
 async function createConversation(event) {
+    if (!can("chat.create") || !can("chat.contacts")) {event.preventDefault(); return;}
 
     event.preventDefault();
 
